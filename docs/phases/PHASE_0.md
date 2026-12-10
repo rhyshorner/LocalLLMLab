@@ -23,3 +23,7 @@ Manual review confirmed the approved phase order, requirements/ADR/roadmap consi
 - Offline enforcement and platform compatibility: not verified; Phase 1 disconnected smoke testing does not replace Phase 2 controls.
 
 These are expected implementation gates, not missing Phase 0 architecture decisions. No blocker prevents beginning the small Phase 1 experiment once authorised. Phase 1 has not started; its authoritative acceptance criteria are in the roadmap.
+
+## Owner checkpoint
+
+Phase 0 was reviewed and approved before Phase 1A. The foundation already exists in commit `2acdb60` (`Phase 0`); its recorded verification evidence is reused. The requested foundation checkpoint preserves that existing history rather than rewriting it. Phase 1A preparation is authorised; Phase 1B provisioning and inference are deferred to a separate machine and are not authorised in this session.
