@@ -1,0 +1,25 @@
+# Phase 0 evidence and handoff
+
+Date: 2026-12-10. Phase status is owned by [ROADMAP.md](../../ROADMAP.md).
+
+## Delivered scope
+
+Documentation-first repository foundation, exact persistent agent guidance, MIT licence, ignore rules, requirements, researched architecture, ten accepted ADRs, educational glossary/curriculum, hardware targets, model selection gates, security boundaries and future experimental methodology. Primary-source research and review dates are recorded in architecture and model selection.
+
+The existing unborn `main` branch and remote configuration were preserved. No application code, build system, CI workflow, model weights, runtime binary, isolation controls or benchmark results were introduced. No commit, push or publication was performed.
+
+## Verification
+
+Automated verification passed: 49 local Markdown references/anchors, exact AGENTS.md correspondence with the supplied instructions, all ten ADRs' required fields, copyright, and eight representative ignore cases. Whitespace checks passed across all 27 deliverable files. `git diff --check` passed; because all deliverables are untracked, the separate file-content whitespace check supplies meaningful coverage. Final Git status shows only the new foundation files on the existing unborn `main` branch.
+
+Manual review confirmed the approved phase order, requirements/ADR/roadmap consistency, and explicit proposed/unverified wording for future capabilities. External primary sources were consulted, but no runtime, hardware, security or benchmark validation was performed. There is no build or application test to run in this documentation-only phase.
+
+## Open implementation selections
+
+- Exact llama.cpp release/build and CPU instruction compatibility: select and test in Phase 1.
+- Exact GGUF publisher, revision, quantisation, licence evidence and trusted digest: verify in Phase 1; model cards are candidate research only.
+- Actual baseline hardware profile, memory use, throughput and output quality: unmeasured.
+- .NET servicing version and optional UI/deployment dependency versions: choose in their implementation phases.
+- Offline enforcement and platform compatibility: not verified; Phase 1 disconnected smoke testing does not replace Phase 2 controls.
+
+These are expected implementation gates, not missing Phase 0 architecture decisions. No blocker prevents beginning the small Phase 1 experiment once authorised. Phase 1 has not started; its authoritative acceptance criteria are in the roadmap.

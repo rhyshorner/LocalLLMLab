@@ -1,0 +1,40 @@
+# Acquired model files, engines and downloads
+/models/
+/runtimes/
+/downloads/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+# Private inputs and generated results
+/data/
+/documents/
+/results/
+/benchmarks/output/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+# Build/editor/OS output
+**/bin/
+**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+*.tmp
+__pycache__/
