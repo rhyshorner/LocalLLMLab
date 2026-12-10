@@ -1,10 +1,10 @@
 # Local LLM Lab
 
-Learn to run, configure and evaluate small language models locally on ordinary consumer hardware.
+An accessible, transparent and reproducible environment for learning, configuring, running, benchmarking and experimenting with local language models on ordinary consumer hardware.
 
 The motivation is understanding: see which model runs, which settings affect it, where data goes and what measurements show. The principles are simplicity, transparency, education, reproducibility, privacy, accessibility, modularity, measurability and user control.
 
-For beginners exploring AI, .NET developers integrating inference and experimenters comparing configurations. Start with the [learning path](docs/LEARNING_PATH.md).
+For people with no previous AI or programming experience and technical users seeking advanced experimentation. The planned product guides users from first inference to advanced controls with explainable, overridable recommendations and inspectable configuration. Start with the [learning path](docs/LEARNING_PATH.md); [VISION.md](docs/VISION.md) defines the product direction.
 
 ## Status
 
@@ -22,6 +22,10 @@ flowchart LR
 ```
 
 The engine/model combination has run locally on the recorded machine; later application components remain proposed. Provisioning explicitly acquires resources. The engine's application-level offline flag was used successfully, but network-disconnected execution remains untested. Local execution alone does not establish privacy or network isolation.
+
+Future product work includes hardware compatibility estimates, an extensible model catalogue, guided onboarding and three configuration modes sharing the same settings; terminal inference remains independent of the GUI. These capabilities are requirements, not implemented features. [REQUIREMENTS.md](docs/REQUIREMENTS.md) owns their details and the planned source, installer, portable and complete offline distributions.
+
+Windows x64 is the sole supported platform target through completion of stable Windows v1.0. Avalonia remains the planned desktop framework; other platforms are post-v1.0 work under [ADR-011](docs/adr/ADR-011.md). Design for portability, implement for Windows, validate before expanding. The one validated Windows 10 configuration does not establish a formal operating-system support policy.
 
 ## Roadmap
 

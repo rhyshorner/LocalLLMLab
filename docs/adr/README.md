@@ -1,6 +1,6 @@
 # Architecture decision records
 
-All ten decisions are accepted because the project brief explicitly establishes them. Acceptance is design approval, not compatibility or security verification. Research-dependent build, model artifact, quantisation and servicing-version selections remain provisional in [Phase 0 evidence](../phases/PHASE_0.md). Research sources live in [architecture](../ARCHITECTURE.md) and [model selection](../MODEL_SELECTION.md).
+The decisions below are accepted through the project brief and subsequent owner-approved product direction. Acceptance is design approval, not compatibility or security verification. [Phase 0 evidence](../phases/PHASE_0.md) records the original research-dependent selections; [Phase 1 evidence](../phases/PHASE_1.md) records the subsequently pinned and tested engine/model configuration. Research sources live in [architecture](../ARCHITECTURE.md) and [model selection](../MODEL_SELECTION.md).
 
 - [ADR-001: Local-first and offline-capable architecture](ADR-001.md)
 - [ADR-002: Education and transparency as primary requirements](ADR-002.md)
@@ -12,3 +12,4 @@ All ten decisions are accepted because the project brief explicitly establishes 
 - [ADR-008: Reproducible experimental methodology](ADR-008.md)
 - [ADR-009: Explicit model provenance and licensing](ADR-009.md)
 - [ADR-010: Progressive implementation without premature abstraction](ADR-010.md)
+- [ADR-011: Windows-first delivery through stable v1.0](ADR-011.md)

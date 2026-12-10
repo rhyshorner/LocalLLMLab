@@ -1,6 +1,6 @@
 # Hardware experimentation targets
 
-Unverified targets for quantised models, not guaranteed requirements. B means roughly one billion parameters. The first proposed baseline is Windows 11 x64 with CPU-only inference; no hardware has been measured.
+The tiers below are unverified targets for quantised models, not guaranteed requirements. B means roughly one billion parameters. [Phase 1 evidence](phases/PHASE_1.md) records preliminary CPU-only measurements on one Windows 10 x64 machine; these do not validate the tier ranges or a general OS support policy. Windows x64 is the product target under [ADR-011](adr/ADR-011.md).
 
 | Tier | System RAM | Indicative model range |
 |---|---|---|
@@ -14,3 +14,5 @@ One billion weights at four bits occupy approximately 0.5 GB in decimal units be
 Memory also includes the context-dependent KV cache, runtime buffers, concurrent sequences, OS and other applications. Disk size is not peak RAM. GPU memory is separate, and paging can make a loadable model impractical. Architecture, context length and cache precision matter alongside parameter count.
 
 Start with the smallest [candidate](MODEL_SELECTION.md), conservative context and no acceleration. Record CPU model/instruction support, cores/threads, installed/available RAM, OS build, storage and effective runtime settings. Do not extrapolate observations to untested machines. Optional GPU experiments require supported drivers, backend builds and sufficient device memory.
+
+[Requirement F13](REQUIREMENTS.md#f13-hardware-compatibility-estimator) defines the future estimator's inputs and uncertainty requirements. No estimator or exact estimation algorithm is implemented; the arithmetic and tiers here are educational illustrations, not compatibility guarantees.

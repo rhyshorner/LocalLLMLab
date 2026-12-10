@@ -7,11 +7,11 @@ Primary model cards reviewed 2026-12-10. Start small with an instruction-tuned m
 | Qwen2.5-0.5B-Instruct | [Official card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | Preferred first experiment: smallest memory target | Apache-2.0 |
 | Qwen2.5-1.5B-Instruct | [Official card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | Optional comparison if hardware permits | Apache-2.0 |
 
-These were Phase 0 source-model candidates. Phase 1A now pins Qwen's 0.5B Q4_K_M GGUF in the [artifact manifest](../config/artifacts.json), subject to [Phase 1B validation](phases/PHASE_1.md). No weights have been downloaded or verified. Card labels do not replace reviewing the exact artifact's licence and notices; terms may differ between sizes in a family.
+These were Phase 0 source-model candidates. Phase 1A pins Qwen's 0.5B Q4_K_M GGUF in the [artifact manifest](../config/artifacts.json); [Phase 1B evidence](phases/PHASE_1.md) records the owner's matching digest and successful local runs, with quality limitations and independent offline validation still pending. Card labels do not replace reviewing the exact artifact's licence and notices; terms may differ between sizes in a family. [Requirement F14](REQUIREMENTS.md#f14-curated-model-catalogue) defines the future extensible catalogue; this candidate list is not its schema or implementation.
 
 ## Phase 1 selection gate
 
-Evaluate parameter count, quantisation availability, engine compatibility, memory requirements, instruction-following behaviour, licensing, source provenance, checksum availability, educational suitability and reproducible acquisition. Consider a small GGUF quantisation such as Q4_K_M only after checking the exact engine build and artifact lineage; none has been tested here.
+Evaluate parameter count, quantisation availability, engine compatibility, memory requirements, instruction-following behaviour, licensing, source provenance, checksum availability, educational suitability and reproducible acquisition. Check the exact engine build and artifact lineage for each GGUF quantisation; the one tested Phase 1 pairing does not establish compatibility or quality for other sizes, quantisations or model families.
 
 Record source revision, GGUF publisher, conversion lineage, immutable artifact URL/revision, filename, size, quantisation, tokenizer/chat template, licences and engine release/commit. Prefer official or traceable conversions over anonymous reuploads. Record conversion tools/settings if conversion is necessary; source weights are not directly interchangeable with GGUF.
 
