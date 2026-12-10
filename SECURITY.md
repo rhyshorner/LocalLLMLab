@@ -35,7 +35,7 @@ Assets: prompts, outputs, documents, weights, manifests, credentials and host re
 
 Phase 2 must define the boundary and permitted communications, then record OS, engine/model identity, rules, process tree and commands. Check listener addresses and attempted access from another host. Exercise inference with egress denied; inspect connection/DNS evidence for the process and helpers. Cover IPv4/IPv6, restarts, missing resources and accidental remote references. Include a controlled negative test showing that observation/control detects or blocks a known connection attempt.
 
-A Phase 1 disconnected run is a smoke test, not sustained isolation proof. A capture with no observed packets is not alone proof of enforcement. Container/VM labels are not evidence of isolation. Record limitations and recheck after boundary/build changes. No firewall, container or VM controls are implemented in Phase 0.
+Independent network-disconnected inference is deferred by owner approval to a mandatory Phase 8 final Windows x64 release acceptance smoke test, not recorded as passed. Successful local GGUF execution with `--offline` supports a reasonable working assumption of offline inference, not independent verification or proof of isolation. Phase 2 still designs/implements appropriate isolation controls and validates their behaviour. A disconnected smoke test is not sustained isolation proof; a capture with no observed packets is not alone proof of enforcement. Container/VM labels are not evidence of isolation. Record limitations and recheck after boundary/build changes. No firewall, container or VM controls are implemented in Phase 0.
 
 ## Reporting
 

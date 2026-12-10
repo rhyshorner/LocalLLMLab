@@ -45,6 +45,6 @@
   "compatibility_assumptions": [
     "Windows x64, 64-bit PowerShell 5.1 or later; compatibility evidence is specific to the machine recorded in docs/phases/PHASE_1.md.",
     "Other CPUs, operating systems, native dependencies and engine/model combinations remain unvalidated.",
-    "Preliminary memory/performance observations are recorded in docs/phases/PHASE_1.md; independent offline validation remains pending."
+    "Preliminary memory/performance observations are recorded in docs/phases/PHASE_1.md; independent disconnected inference remains unverified and mandatory for Phase 8 final Windows x64 release acceptance."
   ]
 }

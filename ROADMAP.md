@@ -7,7 +7,7 @@ Initial delivery targets the complete Windows x64 product through stable v1.0. O
 | Phase | Name | Primary deliverable | Status |
 |---|---|---|---|
 | 0 | Foundation | Product vision, requirements, progressive disclosure and platform decisions | Complete: documentation scope; see evidence below |
-| 1 | Local Inference | Run a small language model on ordinary hardware | In progress: 1A complete; 1B local inference validated; independent offline validation pending |
+| 1 | Local Inference | Run a small language model on ordinary hardware | In progress: 1A complete; 1B local inference validated; portable fixture verification pending |
 | 2 | Isolation | Establish and verify network isolation | Not started |
 | 3 | Integration | .NET gateway, shared configuration, catalogue and provisioning services | Not started |
 | 4 | Benchmarking | Resource estimation, measured compatibility and controlled comparisons | Not started |
@@ -30,7 +30,7 @@ Phase 0 evidence and unresolved implementation selections: [PHASE_0.md](docs/pha
 
 ## Phase 1: Local Inference
 
-Implementation stages: **Phase 1A — Preparation** provided scripts, a pinned manifest and tutorial without runtime acquisition/execution. **Phase 1B — Execution and validation** is in progress: local inference validated; independent offline validation pending. Owner-supplied evidence establishes four CPU-only runs with portable D-drive storage on the recorded Windows 10 configuration. See [evidence and remaining procedure](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence; Phase 1 is not complete.
+Implementation stages: **Phase 1A — Preparation** is complete. **Phase 1B — Execution and validation** has validated local inference; focused portable cache/temp, restoration and containment fixture verification remains pending. Owner-supplied evidence establishes four CPU-only runs with portable D-drive storage on the recorded Windows 10 configuration. See [evidence and remaining procedure](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence. Phase 2 is next after the remaining Phase 1 checks pass; no Phase 2 implementation is authorised here.
 
 **Purpose:** Keep the first experiment to one engine and one small model on CPU.
 
@@ -38,9 +38,9 @@ Implementation stages: **Phase 1A — Preparation** provided scripts, a pinned m
 
 **Educational outcome:** Explain weights, quantisation, tokenisation and inference.
 
-**Acceptance:** Record engine/model identity, exact invocation, successful CPU output and disconnected smoke test; document hardware, runtime observations, recovery steps and limitations. Do not require a gateway, UI or benchmark harness.
+**Acceptance:** Record engine/model identity, reproduction settings, successful CPU output, portable cache/temp placement, process-local environment restoration on success/failure, working-directory restoration on failure and artifact path containment; document hardware, runtime observations, recovery steps and limitations. Reuse existing experiment evidence. Do not require a gateway, UI or benchmark harness. Under the owner's revised acceptance decision, disconnected inference is a mandatory Phase 8 final release smoke test rather than a Phase 1 criterion.
 
-**Acceptance record:** Engine/model identity, published-digest matches, reproduction settings, successful local output, preliminary resource/performance observations and quality limitations are recorded in the Phase 1 evidence. Independent network-disconnected execution remains the acceptance blocker; defer it to an authorised environment where disconnection will not disrupt business operations or remote access. The application-level offline flag does not satisfy this criterion. Phase 2 isolation remains separate.
+**Acceptance record:** Engine/model identity, published-digest matches, reproduction settings, successful local output, preliminary resource/performance observations and quality limitations are recorded in the Phase 1 evidence. Focused fixture execution is currently blocked by this tool session's `AllSigned` policy; it is not recorded as passed. Offline inference is a reasonable working assumption supported by successful local GGUF execution with `--offline`, but remains independently unverified. The approved deferral is neither a passed test nor proof of network isolation. Phase 2 retains responsibility for designing/implementing isolation controls and validating their behaviour.
 
 ## Phase 2: Isolation
 
@@ -50,7 +50,7 @@ Implementation stages: **Phase 1A — Preparation** provided scripts, a pinned m
 
 **Educational outcome:** Distinguish local inference from enforced isolation.
 
-**Acceptance:** Inference works under the defined restrictions; attempted prohibited traffic is detected/blocked; configuration safety controls and residual risks are recorded. Phase 1's disconnected smoke test remains separate from enforced isolation evidence.
+**Acceptance:** Inference works under the defined restrictions; attempted prohibited traffic is detected/blocked; configuration safety controls and residual risks are recorded. Design, implement and validate appropriate isolation controls in this phase; the separate mandatory Phase 8 disconnected release smoke test does not replace these responsibilities.
 
 ## Phase 3: Integration
 
@@ -110,4 +110,4 @@ Implementation stages: **Phase 1A — Preparation** provided scripts, a pinned m
 
 **Educational outcome:** Communicate decisions, limitations and reproducibility.
 
-**Acceptance:** Windows release automation produces the approved distributions with integrity/licence material and validated setup guidance. Published claims trace to evidence; links/examples are checked; publication receives explicit owner authorisation. Cross-platform expansion starts only after completion of the stable Windows v1.0 product and separate approval.
+**Acceptance:** Windows release automation produces the approved distributions with integrity/licence material and validated setup guidance. A mandatory independent network-disconnected inference smoke test on the final Windows x64 release must pass before final release acceptance; retain the actual invocation, artifact/release identity, output, exit status and how disconnection was established. Use an authorised environment where disconnection will not disrupt business operations or remote access. Until then offline execution remains an unverified working assumption; the test is distinct from Phase 2 isolation-control validation and does not certify isolation. Published claims trace to evidence; links/examples are checked; publication receives explicit owner authorisation. Cross-platform expansion starts only after completion of the stable Windows v1.0 product and separate approval.

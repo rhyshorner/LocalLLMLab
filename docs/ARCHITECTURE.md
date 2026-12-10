@@ -1,6 +1,6 @@
 # Proposed architecture and research
 
-Primary sources below were reviewed 2026-12-10 and describe upstream capabilities. The pinned Phase 1 engine/model and machine-specific owner execution evidence are recorded separately in the [manifest](../config/artifacts.json) and [Phase 1 evidence](phases/PHASE_1.md); independent offline validation remains pending.
+Primary sources below were reviewed 2026-12-10 and describe upstream capabilities. The pinned Phase 1 engine/model and machine-specific owner execution evidence are recorded separately in the [manifest](../config/artifacts.json) and [Phase 1 evidence](phases/PHASE_1.md). Local GGUF execution with `--offline` supports a reasonable offline working assumption; independent disconnected validation is unverified and mandatory at Phase 8 final Windows x64 release acceptance. Phase 2 retains isolation-control design, implementation and behaviour validation.
 
 | Engine | Documented capability | Trade-off and role |
 |---|---|---|

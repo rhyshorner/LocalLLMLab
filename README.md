@@ -8,7 +8,7 @@ For people with no previous AI or programming experience and technical users see
 
 ## Status
 
-Phase 0 is approved and Phase 1A preparation is complete. The owner validated portable CPU-only inference from `D:\LocalLLMLab` on one Windows 10 Pro x64 machine, using the pinned runtime/model with matching published digests. Four runs provide preliminary performance and memory observations, alongside response-quality limitations. Phase 1B remains in progress: local inference validated; independent offline validation pending. See [Phase 1 evidence and acceptance](docs/phases/PHASE_1.md), the [reproduction tutorial](docs/tutorials/FIRST_INFERENCE.md) and historical [Phase 0 evidence](docs/phases/PHASE_0.md).
+Phase 0 is approved and Phase 1A preparation is complete. The owner validated portable CPU-only inference from `D:\LocalLLMLab` on one Windows 10 Pro x64 machine, using the pinned runtime/model with matching published digests. Four runs provide preliminary performance and memory observations, alongside response-quality limitations. Phase 1B awaits focused portable storage/restoration fixture verification; this tool session's script policy currently blocks execution. Independent disconnected inference is now a mandatory Phase 8 final release test, not a Phase 1 acceptance blocker. Phase 2 is the next development phase after Phase 1 verification completes. See [Phase 1 evidence and acceptance](docs/phases/PHASE_1.md), the [reproduction tutorial](docs/tutorials/FIRST_INFERENCE.md) and historical [Phase 0 evidence](docs/phases/PHASE_0.md).
 
 ## Proposed architecture
 
@@ -21,7 +21,7 @@ flowchart LR
     Gateway -. Phase 6 .-> Retrieval[Local retrieval]
 ```
 
-The engine/model combination has run locally on the recorded machine; later application components remain proposed. Provisioning explicitly acquires resources. The engine's application-level offline flag was used successfully, but network-disconnected execution remains untested. Local execution alone does not establish privacy or network isolation.
+The engine/model combination has run locally on the recorded machine; later application components remain proposed. Provisioning explicitly acquires resources. Successful local GGUF execution with `--offline` supports offline inference as a reasonable working assumption, but independent network-disconnected execution remains unverified until Phase 8 final release acceptance. This deferral is not a passed test or proof of privacy/network isolation; Phase 2 still owns isolation controls and validation.
 
 Future product work includes hardware compatibility estimates, an extensible model catalogue, guided onboarding and three configuration modes sharing the same settings; terminal inference remains independent of the GUI. These capabilities are requirements, not implemented features. [REQUIREMENTS.md](docs/REQUIREMENTS.md) owns their details and the planned source, installer, portable and complete offline distributions.
 

@@ -7,7 +7,7 @@ Primary model cards reviewed 2026-12-10. Start small with an instruction-tuned m
 | Qwen2.5-0.5B-Instruct | [Official card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | Preferred first experiment: smallest memory target | Apache-2.0 |
 | Qwen2.5-1.5B-Instruct | [Official card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | Optional comparison if hardware permits | Apache-2.0 |
 
-These were Phase 0 source-model candidates. Phase 1A pins Qwen's 0.5B Q4_K_M GGUF in the [artifact manifest](../config/artifacts.json); [Phase 1B evidence](phases/PHASE_1.md) records the owner's matching digest and successful local runs, with quality limitations and independent offline validation still pending. Card labels do not replace reviewing the exact artifact's licence and notices; terms may differ between sizes in a family. [Requirement F14](REQUIREMENTS.md#f14-curated-model-catalogue) defines the future extensible catalogue; this candidate list is not its schema or implementation.
+These were Phase 0 source-model candidates. Phase 1A pins Qwen's 0.5B Q4_K_M GGUF in the [artifact manifest](../config/artifacts.json); [Phase 1B evidence](phases/PHASE_1.md) records the owner's matching digest and successful local runs, with quality limitations. Independent disconnected inference remains unverified and is a mandatory Phase 8 final Windows x64 release smoke test. Card labels do not replace reviewing the exact artifact's licence and notices; terms may differ between sizes in a family. [Requirement F14](REQUIREMENTS.md#f14-curated-model-catalogue) defines the future extensible catalogue; this candidate list is not its schema or implementation.
 
 ## Phase 1 selection gate
 

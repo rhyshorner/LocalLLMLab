@@ -5,7 +5,7 @@ This document owns product requirements, including future capabilities; a requir
 | ID | Functional requirement | First delivery and evidence |
 |---|---|---|
 | F01 | Execute a small model locally | 1: repeatable CPU inference with exact artifact identity |
-| F02 | Offline execution after explicit provisioning | 1: disconnected smoke test; 2: enforced isolation evidence |
+| F02 | Offline execution after explicit provisioning | 1: reasonable working assumption from local GGUF execution with `--offline`, independently unverified; 2: isolation controls and behaviour validation; 8: mandatory disconnected final Windows x64 release smoke test |
 | F03 | Transparent model, context, thread, backend and sampling settings; reproducible reference configuration | 1: invocation, effective settings and initial compatibility evidence |
 | F04 | Observable inference metrics | 1: baseline observations; 4: repeatable collection |
 | F05 | Programmatic local integration | 3: .NET gateway requests and failure handling |
