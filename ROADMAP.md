@@ -5,7 +5,7 @@ Approved sequence; educational documentation is maintained in every phase. Only 
 | Phase | Name | Primary deliverable | Status |
 |---|---|---|---|
 | 0 | Foundation | Research, requirements and architecture decisions | Complete: documentation scope; see evidence below |
-| 1 | Local Inference | Run a small language model on ordinary hardware | In progress: 1A preparation complete; 1B execution/validation not started |
+| 1 | Local Inference | Run a small language model on ordinary hardware | In progress: 1A complete; 1B local inference validated; independent offline validation pending |
 | 2 | Isolation | Establish and verify network isolation | Not started |
 | 3 | Integration | Develop a .NET inference gateway | Not started |
 | 4 | Benchmarking | Compare models, quantisation and hardware | Not started |
@@ -28,7 +28,7 @@ Phase 0 evidence and unresolved implementation selections: [PHASE_0.md](docs/pha
 
 ## Phase 1: Local Inference
 
-Implementation stages: **Phase 1A — Preparation** provides scripts, a pinned manifest and tutorial without runtime acquisition/execution. **Phase 1B — Execution and validation** is deferred to the home machine and requires later authorisation. See [evidence and procedure](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence; Phase 1 is not complete.
+Implementation stages: **Phase 1A — Preparation** provided scripts, a pinned manifest and tutorial without runtime acquisition/execution. **Phase 1B — Execution and validation** is in progress: local inference validated; independent offline validation pending. Owner-supplied evidence establishes four CPU-only runs with portable D-drive storage on the recorded Windows 10 configuration. See [evidence and remaining procedure](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence; Phase 1 is not complete.
 
 **Purpose:** Keep the first experiment to one engine and one small model on CPU.
 
@@ -37,6 +37,8 @@ Implementation stages: **Phase 1A — Preparation** provides scripts, a pinned m
 **Educational outcome:** Explain weights, quantisation, tokenisation and inference.
 
 **Acceptance:** Record engine/model identity, exact invocation, successful CPU output and disconnected smoke test; document hardware, runtime observations, recovery steps and limitations. Do not require a gateway, UI or benchmark harness.
+
+**Acceptance record:** Engine/model identity, published-digest matches, reproduction settings, successful local output, preliminary resource/performance observations and quality limitations are recorded in the Phase 1 evidence. Independent network-disconnected execution remains the acceptance blocker; defer it to an authorised environment where disconnection will not disrupt business operations or remote access. The application-level offline flag does not satisfy this criterion. Phase 2 isolation remains separate.
 
 ## Phase 2: Isolation
 

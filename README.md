@@ -8,7 +8,7 @@ For beginners exploring AI, .NET developers integrating inference and experiment
 
 ## Status
 
-Phase 0 is approved. Phase 1A provides preparation scripts, a pinned artifact manifest and a [first-inference tutorial](docs/tutorials/FIRST_INFERENCE.md). No runtime or model has been downloaded or executed, and no inference or benchmark result exists. Windows 11 x64 with CPU-only inference remains an untested baseline. Phase 1 is in progress; execution and validation are deferred to Phase 1B on the home machine. See [Phase 1 evidence and procedure](docs/phases/PHASE_1.md) and historical [Phase 0 evidence](docs/phases/PHASE_0.md).
+Phase 0 is approved and Phase 1A preparation is complete. The owner validated portable CPU-only inference from `D:\LocalLLMLab` on one Windows 10 Pro x64 machine, using the pinned runtime/model with matching published digests. Four runs provide preliminary performance and memory observations, alongside response-quality limitations. Phase 1B remains in progress: local inference validated; independent offline validation pending. See [Phase 1 evidence and acceptance](docs/phases/PHASE_1.md), the [reproduction tutorial](docs/tutorials/FIRST_INFERENCE.md) and historical [Phase 0 evidence](docs/phases/PHASE_0.md).
 
 ## Proposed architecture
 
@@ -21,7 +21,7 @@ flowchart LR
     Gateway -. Phase 6 .-> Retrieval[Local retrieval]
 ```
 
-The engine, model and application components above remain unvalidated or proposed. Preparation scripts are available; provisioning explicitly acquires resources and execution is intended to work offline. Local execution alone does not establish privacy or network isolation.
+The engine/model combination has run locally on the recorded machine; later application components remain proposed. Provisioning explicitly acquires resources. The engine's application-level offline flag was used successfully, but network-disconnected execution remains untested. Local execution alone does not establish privacy or network isolation.
 
 ## Roadmap
 

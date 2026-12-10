@@ -1,6 +1,6 @@
 {
   "reviewed_on": "2026-12-10",
-  "status": "Prepared only; artifacts not downloaded or verified on hardware.",
+  "status": "Pinned metadata; owner-supplied local validation and limitations recorded in docs/phases/PHASE_1.md.",
   "runtime": {
     "identity": "ggml-org/llama.cpp Windows x64 CPU",
     "version": "b12858",
@@ -43,8 +43,8 @@
     "seed": 42
   },
   "compatibility_assumptions": [
-    "Windows 11 x64, 64-bit PowerShell 5.1 or later.",
-    "CPU instruction-set support, DLL dependencies, archive layout and model/chat-template compatibility require Phase 1B testing.",
-    "Available RAM and practical performance are unmeasured."
+    "Windows x64, 64-bit PowerShell 5.1 or later; compatibility evidence is specific to the machine recorded in docs/phases/PHASE_1.md.",
+    "Other CPUs, operating systems, native dependencies and engine/model combinations remain unvalidated.",
+    "Preliminary memory/performance observations are recorded in docs/phases/PHASE_1.md; independent offline validation remains pending."
   ]
 }

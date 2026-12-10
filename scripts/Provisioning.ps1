@@ -1,11 +1,81 @@
-# Shared only by the two explicit installers. Dot-sourcing defines functions;
+# Shared by provisioning and inference. Dot-sourcing defines functions;
 # it performs no downloads. Paths come from the repository's reviewed manifest.
 Set-StrictMode -Version Latest
 
-function Get-VerifiedArtifact {
-    param([Parameter(Mandatory)] $Artifact, [Parameter(Mandatory)][string] $RepositoryRoot)
+function Assert-ArtifactPath {
+    param([Parameter(Mandatory)][string] $Path)
+    # Reject junctions/symlinks at every existing ancestor, including the root.
+    $cursor = $Path
+    while ($cursor) {
+        # Get-Item also detects dangling links that Test-Path may report absent.
+        $item = Get-Item -LiteralPath $cursor -Force -ErrorAction SilentlyContinue
+        if ($null -ne $item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Artifact paths cannot traverse a reparse point: $cursor"
+        }
+        $cursor = Split-Path -Parent $cursor
+    }
+}
 
-    $destination = Join-Path $RepositoryRoot $Artifact.local_destination
+function Resolve-ArtifactRoot {
+    param([string] $ArtifactRoot, [Parameter(Mandatory)][string] $RepositoryRoot)
+    if (-not $ArtifactRoot) { $ArtifactRoot = $RepositoryRoot }
+    # Require a local absolute drive path; avoid provider, UNC and device paths.
+    if ($ArtifactRoot -notmatch '^[A-Za-z]:[\\/]' -or $ArtifactRoot -match '[*?\[\]]|:.*:|[ .]([\\/]|$)') {
+        throw 'ArtifactRoot must be an absolute local drive path, such as D:\LocalLLMLab.'
+    }
+    $root = [IO.Path]::GetFullPath($ArtifactRoot).TrimEnd('\', '/')
+    if ($root -match '^[A-Za-z]:$') { throw 'Use a dedicated directory, not a drive root.' }
+    Assert-ArtifactPath -Path $root
+    if ((Test-Path -LiteralPath $root) -and -not (Test-Path -LiteralPath $root -PathType Container)) {
+        throw "ArtifactRoot is not a directory: $root"
+    }
+    return $root
+}
+
+function Resolve-ArtifactPath {
+    param([Parameter(Mandatory)][string] $ArtifactRoot, [Parameter(Mandatory)][string] $RelativePath)
+    if ([IO.Path]::IsPathRooted($RelativePath) -or $RelativePath -match '(^|[\\/])\.\.([\\/]|$)|[:*?\[\]]|[ .]([\\/]|$)') {
+        throw "Expected a relative artifact path without traversal: $RelativePath"
+    }
+    $path = [IO.Path]::GetFullPath((Join-Path $ArtifactRoot $RelativePath))
+    $prefix = $ArtifactRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+    if (-not $path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Path escapes ArtifactRoot: $RelativePath"
+    }
+    Assert-ArtifactPath -Path $path
+    return $path
+}
+
+function Invoke-ArtifactScope {
+    param([Parameter(Mandatory)][string] $ArtifactRoot, [Parameter(Mandatory)][scriptblock] $Action,
+        [string] $WorkingDirectory = $ArtifactRoot)
+    $saved = @{}
+    $locations = @{
+        TEMP = 'temp'; TMP = 'temp'; LLAMA_CACHE = 'cache/llama.cpp'
+        XDG_CACHE_HOME = 'cache'; HF_HOME = 'cache/huggingface'
+        LOCALAPPDATA = 'cache/local'; APPDATA = 'cache/roaming'
+    }
+    try {
+        foreach ($name in $locations.Keys) {
+            $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+            $path = Resolve-ArtifactPath -ArtifactRoot $ArtifactRoot -RelativePath $locations[$name]
+            New-Item -ItemType Directory -Path $path -Force | Out-Null
+            [Environment]::SetEnvironmentVariable($name, $path, 'Process')
+        }
+        Push-Location -LiteralPath $WorkingDirectory
+        try { & $Action } finally { Pop-Location }
+    }
+    finally {
+        foreach ($name in $saved.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
+        }
+    }
+}
+
+function Get-VerifiedArtifact {
+    param([Parameter(Mandatory)] $Artifact, [Parameter(Mandatory)][string] $ArtifactRoot)
+
+    $destination = Resolve-ArtifactPath -ArtifactRoot $ArtifactRoot -RelativePath $Artifact.local_destination
     Write-Host "Source:      $($Artifact.download_url)"
     Write-Host "Destination: $destination"
     $parent = Split-Path -Parent $destination
