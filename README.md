@@ -8,7 +8,7 @@ For beginners exploring AI, .NET developers integrating inference and experiment
 
 ## Status
 
-Phase 0 delivers documentation, research and decisions only. No application, inference runtime, model or benchmark is installed or implemented. Windows 11 x64 with CPU-only inference is the proposed initial baseline, not tested compatibility. See [completion evidence](docs/phases/PHASE_0.md).
+Phase 0 is approved. Phase 1A provides preparation scripts, a pinned artifact manifest and a [first-inference tutorial](docs/tutorials/FIRST_INFERENCE.md). No runtime or model has been downloaded or executed, and no inference or benchmark result exists. Windows 11 x64 with CPU-only inference remains an untested baseline. Phase 1 is in progress; execution and validation are deferred to Phase 1B on the home machine. See [Phase 1 evidence and procedure](docs/phases/PHASE_1.md) and historical [Phase 0 evidence](docs/phases/PHASE_0.md).
 
 ## Proposed architecture
 
@@ -21,7 +21,7 @@ flowchart LR
     Gateway -. Phase 6 .-> Retrieval[Local retrieval]
 ```
 
-All components above are proposed. Provisioning explicitly acquires resources; execution is intended to work offline. Local execution alone does not establish privacy or network isolation.
+The engine, model and application components above remain unvalidated or proposed. Preparation scripts are available; provisioning explicitly acquires resources and execution is intended to work offline. Local execution alone does not establish privacy or network isolation.
 
 ## Roadmap
 
@@ -43,6 +43,7 @@ All components above are proposed. Provisioning explicitly acquires resources; e
 - [Architecture and research](docs/ARCHITECTURE.md) and [decisions](docs/adr/README.md)
 - [Glossary](docs/GLOSSARY.md) and [learning path](docs/LEARNING_PATH.md)
 - [Hardware](docs/HARDWARE.md), [model selection](docs/MODEL_SELECTION.md) and [experiments](docs/EXPERIMENTS.md)
+- [Pinned artifact manifest](config/artifacts.json), [first-inference tutorial](docs/tutorials/FIRST_INFERENCE.md) and [Phase 1 validation](docs/phases/PHASE_1.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md) and [agent guidance](AGENTS.md)
 
 ## Licensing

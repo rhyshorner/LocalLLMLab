@@ -1,0 +1,50 @@
+{
+  "reviewed_on": "2026-12-10",
+  "status": "Prepared only; artifacts not downloaded or verified on hardware.",
+  "runtime": {
+    "identity": "ggml-org/llama.cpp Windows x64 CPU",
+    "version": "b12858",
+    "revision": "bf062c60187c94a50aa292ed79fda3e1f0e03ab1",
+    "prerelease": true,
+    "download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12858/llama-b12858-bin-win-cpu-x64.zip",
+    "expected_filename": "llama-b12858-bin-win-cpu-x64.zip",
+    "expected_size_bytes": 25421298,
+    "published_sha256": "6be1a0b1e55219299935126468fe50f5b9b74656bbb940492627574dc1c77f31",
+    "checksum_source": "https://api.github.com/repos/ggml-org/llama.cpp/releases/assets/811810623",
+    "license": "MIT; bundled dependencies retain their own notices",
+    "license_url": "https://github.com/ggml-org/llama.cpp/blob/b12858/LICENSE",
+    "source_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12858",
+    "provenance": "Official ggml-org release asset uploaded by GitHub Actions; published GitHub asset digest, not independently authenticated signature.",
+    "local_destination": "downloads/llama-b12858-bin-win-cpu-x64.zip",
+    "extract_destination": "runtimes/llama.cpp-b12858",
+    "executable": "llama-cli.exe"
+  },
+  "model": {
+    "identity": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "version": "Qwen2.5-0.5B-Instruct Q4_K_M",
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "quantisation": "Q4_K_M",
+    "download_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "expected_filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "expected_size_bytes": 491400032,
+    "published_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "checksum_source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "license": "Apache-2.0",
+    "license_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/LICENSE",
+    "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67",
+    "provenance": "GGUF published by the Qwen organisation, derived from Qwen/Qwen2.5-0.5B-Instruct; published Git LFS SHA-256. Conversion tool/settings not established by inspected metadata.",
+    "local_destination": "models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+  },
+  "inference": {
+    "context_tokens": 2048,
+    "output_tokens": 128,
+    "gpu_layers": 0,
+    "temperature": 0.2,
+    "seed": 42
+  },
+  "compatibility_assumptions": [
+    "Windows 11 x64, 64-bit PowerShell 5.1 or later.",
+    "CPU instruction-set support, DLL dependencies, archive layout and model/chat-template compatibility require Phase 1B testing.",
+    "Available RAM and practical performance are unmeasured."
+  ]
+}

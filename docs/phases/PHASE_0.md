@@ -16,6 +16,8 @@ Manual review confirmed the approved phase order, requirements/ADR/roadmap consi
 
 ## Open implementation selections
 
+The following records the Phase 0 handoff. Phase 1A's subsequent artifact selections and outstanding validation are recorded in [Phase 1 evidence](PHASE_1.md); phase status remains authoritative in the roadmap.
+
 - Exact llama.cpp release/build and CPU instruction compatibility: select and test in Phase 1.
 - Exact GGUF publisher, revision, quantisation, licence evidence and trusted digest: verify in Phase 1; model cards are candidate research only.
 - Actual baseline hardware profile, memory use, throughput and output quality: unmeasured.

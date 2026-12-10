@@ -7,7 +7,7 @@ Primary model cards reviewed 2026-12-10. Start small with an instruction-tuned m
 | Qwen2.5-0.5B-Instruct | [Official card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | Preferred first experiment: smallest memory target | Apache-2.0 |
 | Qwen2.5-1.5B-Instruct | [Official card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | Optional comparison if hardware permits | Apache-2.0 |
 
-These are source-model candidates, not verified GGUF artifacts. No weights were downloaded or selected unconditionally. Card labels do not replace reviewing the exact artifact's licence and notices; terms may differ between sizes in a family.
+These were Phase 0 source-model candidates. Phase 1A now pins Qwen's 0.5B Q4_K_M GGUF in the [artifact manifest](../config/artifacts.json), subject to [Phase 1B validation](phases/PHASE_1.md). No weights have been downloaded or verified. Card labels do not replace reviewing the exact artifact's licence and notices; terms may differ between sizes in a family.
 
 ## Phase 1 selection gate
 

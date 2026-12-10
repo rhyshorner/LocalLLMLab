@@ -5,7 +5,7 @@ Approved sequence; educational documentation is maintained in every phase. Only 
 | Phase | Name | Primary deliverable | Status |
 |---|---|---|---|
 | 0 | Foundation | Research, requirements and architecture decisions | Complete: documentation scope; see evidence below |
-| 1 | Local Inference | Run a small language model on ordinary hardware | Not started |
+| 1 | Local Inference | Run a small language model on ordinary hardware | In progress: 1A preparation complete; 1B execution/validation not started |
 | 2 | Isolation | Establish and verify network isolation | Not started |
 | 3 | Integration | Develop a .NET inference gateway | Not started |
 | 4 | Benchmarking | Compare models, quantisation and hardware | Not started |
@@ -27,6 +27,8 @@ Phase 0 evidence and unresolved implementation selections: [PHASE_0.md](docs/pha
 **Acceptance:** Required documents and links pass checks; open artifact/hardware decisions are disclosed.
 
 ## Phase 1: Local Inference
+
+Implementation stages: **Phase 1A — Preparation** provides scripts, a pinned manifest and tutorial without runtime acquisition/execution. **Phase 1B — Execution and validation** is deferred to the home machine and requires later authorisation. See [evidence and procedure](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence; Phase 1 is not complete.
 
 **Purpose:** Keep the first experiment to one engine and one small model on CPU.
 
