@@ -7,7 +7,7 @@ Initial delivery targets the complete Windows x64 product through stable v1.0. O
 | Phase | Name | Primary deliverable | Status |
 |---|---|---|---|
 | 0 | Foundation | Product vision, requirements, progressive disclosure and platform decisions | Complete: documentation scope; see evidence below |
-| 1 | Local Inference | Run a small language model on ordinary hardware | In progress: 1A complete; 1B local inference validated; portable fixture verification pending |
+| 1 | Local Inference | Run a small language model on ordinary hardware | Complete: 1A and 1B accepted; owner-verified local inference and 292 regression assertions |
 | 2 | Isolation | Establish and verify network isolation | Not started |
 | 3 | Integration | .NET gateway, shared configuration, catalogue and provisioning services | Not started |
 | 4 | Benchmarking | Resource estimation, measured compatibility and controlled comparisons | Not started |
@@ -17,6 +17,8 @@ Initial delivery targets the complete Windows x64 product through stable v1.0. O
 | 8 | Publication | Automated Windows releases, educational guides and portfolio case study | Not started |
 
 Phase 0 evidence and unresolved implementation selections: [PHASE_0.md](docs/phases/PHASE_0.md). These do not establish runtime readiness or verified compatibility.
+
+**Next milestone:** Education-First Product Vision and Architectural Realignment, before Phase 2 implementation. This milestone has not started and requires separate authorisation; it does not add a numbered phase or authorise implementation in this checkpoint.
 
 ## Phase 0: Foundation
 
@@ -30,7 +32,7 @@ Phase 0 evidence and unresolved implementation selections: [PHASE_0.md](docs/pha
 
 ## Phase 1: Local Inference
 
-Implementation stages: **Phase 1A — Preparation** is complete. **Phase 1B — Execution and validation** has validated local inference; focused portable cache/temp, restoration and containment fixture verification remains pending. Owner-supplied evidence establishes four CPU-only runs with portable D-drive storage on the recorded Windows 10 configuration. See [evidence and remaining procedure](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence. Phase 2 is next after the remaining Phase 1 checks pass; no Phase 2 implementation is authorised here.
+Implementation stages: **Phase 1A — Preparation**, **Phase 1B — Execution and validation**, and **Phase 1 overall** are complete under the revised acceptance criteria. Owner-supplied evidence establishes four CPU-only runs with portable D-drive storage on the recorded Windows 10 configuration, plus 243 storage and 49 safety assertions passed in Windows PowerShell 5.1. Production code remained unchanged between the successful suites; only compiler staging in the safety fixture changed. See [evidence and acceptance](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence. The Education-First Product Vision and Architectural Realignment milestone precedes Phase 2 implementation; neither begins in this checkpoint.
 
 **Purpose:** Keep the first experiment to one engine and one small model on CPU.
 
@@ -40,7 +42,7 @@ Implementation stages: **Phase 1A — Preparation** is complete. **Phase 1B — 
 
 **Acceptance:** Record engine/model identity, reproduction settings, successful CPU output, portable cache/temp placement, process-local environment restoration on success/failure, working-directory restoration on failure and artifact path containment; document hardware, runtime observations, recovery steps and limitations. Reuse existing experiment evidence. Do not require a gateway, UI or benchmark harness. Under the owner's revised acceptance decision, disconnected inference is a mandatory Phase 8 final release smoke test rather than a Phase 1 criterion.
 
-**Acceptance record:** Engine/model identity, published-digest matches, reproduction settings, successful local output, preliminary resource/performance observations and quality limitations are recorded in the Phase 1 evidence. Focused fixture execution is currently blocked by this tool session's `AllSigned` policy; it is not recorded as passed. Offline inference is a reasonable working assumption supported by successful local GGUF execution with `--offline`, but remains independently unverified. The approved deferral is neither a passed test nor proof of network isolation. Phase 2 retains responsibility for designing/implementing isolation controls and validating their behaviour.
+**Acceptance record:** Accepted. Engine/model identity, published-digest matches, reproduction settings, successful local output, preliminary resource/performance observations and quality limitations are recorded in the Phase 1 evidence. The owner verified both complete regression suites: 243 storage assertions plus 49 safety assertions, with successful PowerShell status and `Phase 1 safety validation succeeded: True`. No model/runtime ran in the storage suite; native execution in the safety suite used synthetic probes only. These owner results close the revised Phase 1 criteria without repeating tests for this checkpoint. Offline inference remains a reasonable working assumption supported by successful local GGUF execution with `--offline`, but independently unverified. The mandatory Phase 8 disconnected release smoke test is neither passed nor waived. Phase 2 retains isolation-control design, implementation and behaviour validation after the intervening milestone.
 
 ## Phase 2: Isolation
 

@@ -4,9 +4,9 @@
 param([ValidateNotNullOrEmpty()][string] $ArtifactRoot)
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$manifest = Get-Content -LiteralPath (Join-Path $repositoryRoot 'config/artifacts.json') -Raw | ConvertFrom-Json
 . (Join-Path $PSScriptRoot 'Provisioning.ps1')
 $ArtifactRoot = Resolve-ArtifactRoot -ArtifactRoot $ArtifactRoot -RepositoryRoot $repositoryRoot
+$manifest = Read-ArtifactManifest -Path (Join-Path $repositoryRoot 'config/artifacts.json') -ArtifactRoot $ArtifactRoot
 Invoke-ArtifactScope -ArtifactRoot $ArtifactRoot -Action {
     $archive = Get-VerifiedArtifact -Artifact $manifest.runtime -ArtifactRoot $ArtifactRoot
     $destination = Resolve-ArtifactPath -ArtifactRoot $ArtifactRoot -RelativePath $manifest.runtime.extract_destination
@@ -43,7 +43,7 @@ Invoke-ArtifactScope -ArtifactRoot $ArtifactRoot -Action {
             throw 'Expected llama-cli.exe was not at the archive root. Archive layout requires review; no runtime was executed.'
         }
         Set-Content -LiteralPath (Join-Path $staging '.archive-sha256') -Value $manifest.runtime.published_sha256 -Encoding Ascii
-        Move-Item -LiteralPath $staging -Destination $destination -ErrorAction Stop
+        [IO.Directory]::Move($staging, $destination)
         Write-Host "Runtime extracted, not executed: $destination"
     }
     finally {

@@ -10,9 +10,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$manifest = Get-Content -LiteralPath (Join-Path $repositoryRoot 'config/artifacts.json') -Raw | ConvertFrom-Json
 . (Join-Path $PSScriptRoot 'Provisioning.ps1')
 $ArtifactRoot = Resolve-ArtifactRoot -ArtifactRoot $ArtifactRoot -RepositoryRoot $repositoryRoot
+$manifest = Read-ArtifactManifest -Path (Join-Path $repositoryRoot 'config/artifacts.json') -ArtifactRoot $ArtifactRoot
 $executable = Resolve-ArtifactPath -ArtifactRoot $ArtifactRoot -RelativePath "$($manifest.runtime.extract_destination)/$($manifest.runtime.executable)"
 $model = Resolve-ArtifactPath -ArtifactRoot $ArtifactRoot -RelativePath $manifest.model.local_destination
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
@@ -47,7 +47,8 @@ Invoke-ArtifactScope -ArtifactRoot $ArtifactRoot -WorkingDirectory $resultDirect
     $engineArguments | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $resultDirectory 'arguments.json') -Encoding UTF8
     Start-Transcript -LiteralPath (Join-Path $resultDirectory 'console.txt') | Out-Null
     try {
-        & $executable @engineArguments
+        $nativeArguments = @(ConvertTo-NativeArguments -Arguments $engineArguments)
+        & $executable @nativeArguments
         $exitCode = $LASTEXITCODE
         Set-Content -LiteralPath (Join-Path $resultDirectory 'exit-code.txt') -Value $exitCode -Encoding Ascii
         if ($exitCode -ne 0) {
