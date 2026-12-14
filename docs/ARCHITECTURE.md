@@ -1,53 +1,54 @@
-# Proposed architecture and research
+# Architecture
 
-Primary sources below were reviewed 2026-12-10 and describe upstream capabilities. The pinned Phase 1 engine/model and machine-specific owner execution evidence are recorded separately in the [manifest](../config/artifacts.json) and [Phase 1 evidence](phases/PHASE_1.md). Local GGUF execution with `--offline` supports a reasonable offline working assumption; independent disconnected validation is unverified and mandatory at Phase 8 final Windows x64 release acceptance. Phase 2 retains isolation-control design, implementation and behaviour validation.
+Approved direction, not implemented application infrastructure. [ADR-012](adr/ADR-012.md) records the hybrid inference and layered modular monolith decision. [Phase 1](phases/PHASE_1.md) remains the evidence for the existing CLI scripts, pinned artifacts and observed execution; none of that evidence validates llama-server.
 
-| Engine | Documented capability | Trade-off and role |
+## Application boundaries
+
+Target C#/.NET 10 and Avalonia with four initial production projects:
+
+| Project | Responsibility | Allowed project dependencies |
 |---|---|---|
-| llama.cpp | C/C++ inference, CPU and optional GPU backends, GGUF loading | Initial educational choice: visible configuration; manual build/artifact management |
-| Ollama | Managed acquisition and local HTTP API | Later alternative; lifecycle automation needs offline scrutiny |
-| ONNX Runtime | Hardware-specific execution providers; Generate API documented as preview | Secondary comparison; ONNX packaging/export adds work and is not a GGUF drop-in |
+| LocalLLMLab.Core | Domain models, calculations, validation and evidence classifications | No other application project |
+| LocalLLMLab.Application | Use cases, contracts, workflows and orchestration | Core |
+| LocalLLMLab.Infrastructure | Native processes, llama.cpp integration, hardware detection, downloads, filesystem and persistence implementations | Application and Core |
+| LocalLLMLab.Desktop | Avalonia views, view models, navigation and composition root (where implementations are connected) | Application/Core; Infrastructure for composition |
 
-Sources: [llama.cpp](https://github.com/ggml-org/llama.cpp), [build/backends](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md), [Ollama FAQ](https://docs.ollama.com/faq), [ONNX execution providers](https://onnxruntime.ai/docs/execution-providers/), [Generate API](https://onnxruntime.ai/docs/genai/). Upstream branches change: pin versions when producing installation instructions.
+Use MVVM (Model-View-ViewModel, separating views from presentation state), conventional .NET dependency injection and logging. Application defines contracts that Infrastructure implements; application logic must not depend on those implementations. The UI uses typed application operations rather than native arguments or raw HTTP endpoints.
 
-The [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) describes a tensor-and-metadata container. File format alone does not establish architecture or quantisation compatibility with a given build. See [model selection](MODEL_SELECTION.md).
+Use logical Inference, Models, Hardware, Education, Laboratories, Experiments, Conversations and Diagnostics modules within these projects. Do not add projects per feature, microservices, distributed schedulers, speculative plugin SDKs or provider frameworks.
 
-## Boundaries
+```mermaid
+flowchart LR
+    Desktop[Avalonia desktop] --> Application[Typed application use cases]
+    Application --> Contracts[Application contracts]
+    Infrastructure[Infrastructure implementations] -. implements .-> Contracts
+    Infrastructure -->|Managed authenticated IPv4 loopback| Server[llama-server]
+    Server --> Artifacts[Verified shared runtime and GGUF artifacts]
+    CLI[Standalone llama-cli] --> Artifacts
+```
 
-Phase 1 uses a user-provisioned engine CLI and local model file, with CPU execution explicitly selected and recorded. GPU backends such as CUDA or Vulkan require separate hardware, driver and build validation.
+## Inference integration
 
-The proposed Phase 3 ASP.NET Core gateway communicates with a separate engine over loopback HTTP. The [llama.cpp server documentation](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) describes local inference and OpenAI-compatible routes. That is a protocol convention, not a commercial API dependency. Streaming, errors and endpoint compatibility require testing against a pinned build; no gateway contract is created now.
+Use managed llama-server as the primary interactive chat and laboratory backend. Retain llama-cli for standalone inference, diagnostics, command-line education and appropriate independent verification. Both reuse verified runtime/model artifacts. Defer native bindings and custom llama.cpp forks unless demonstrated requirements justify them.
 
-Phase 5 adds an Avalonia client; Phase 6 adds local retrieval. Model, log and document paths must be user-controlled. Provisioning may use the internet explicitly; execution uses acquired artifacts. The [security document](../SECURITY.md) owns isolation and threat modelling. Ollama's FAQ documents automatic Windows/macOS updates, illustrating why local inference does not establish absent egress.
+Initial policy: one loaded model, one active generation, sequential model comparisons, explicit model lifecycle, streaming, cancellation, bounded execution/resource consumption, structured diagnostics and no silent backend fallback. Infrastructure owns its child processes and releases resources on success, failure and cancellation. [SECURITY.md](../SECURITY.md) owns protected endpoint and lifecycle requirements.
 
-## Configuration and guided workflows
+Phase 2B must validate the actual pinned executable's tokenisation, detokenisation, chat templates, generation settings, candidate probabilities, timings, authentication and endpoint behaviour before application code relies on them. Record supported, unsupported and unverified capabilities explicitly. Upstream docs are research leads, not packaged-runtime evidence. Simulations may teach unavailable concepts but cannot replace unavailable measured observations. Do not claim private reasoning or unsupported internal activations.
 
-[Requirements F11–F15](REQUIREMENTS.md) own the onboarding flow, three configuration modes, estimator inputs, catalogue information and reproducible configuration requirements. These are future responsibilities, not implemented services. [ADR-002](adr/ADR-002.md) establishes progressive disclosure: every abstraction should make the underlying technology easier to understand, with explanations and inspectable settings rather than a separate beginner-only system.
+## Content, artifacts and persistence
 
-Phase 3 establishes shared configuration, catalogue and provisioning services for terminal and future desktop workflows. Beginner, Guided and Advanced modes are presentations of the same underlying configuration. Import/export, reproducible profiles and equivalent terminal commands must preserve effective settings across mode transitions. The Avalonia GUI remains optional for inference. Supported advanced settings remain subject to the configuration safety boundaries established in Phase 2; a recommendation override does not override technical or security constraints.
+Bundle Markdown educational content and structured JSON metadata locally. Use stable concept identifiers, educational depths, related concepts, laboratory references and content versions. Reuse the same material in onboarding, contextual explanations, laboratories and Learn. [LEARNING_PATH.md](LEARNING_PATH.md) owns curriculum and laboratory specifications.
 
-Catalogue/provisioning services keep model metadata, artifact identity, licence evidence and acquisition separate from execution. Provisioning requires explicit approval of downloads and storage destinations. Locally supplied compatible models follow appropriate validation rather than bypassing controls. Phase 4 supplies resource estimates and measured compatibility evidence; Phase 5 explains their assumptions and uncertainty during onboarding and configuration. Estimates, observed behaviour and educational simulations must remain visibly distinct. No estimator algorithm, final catalogue schema, service contract or new abstraction is established by this documentation.
+Use JSON for settings, manifests and catalogue metadata; Markdown/JSON for education; JSON/CSV for experiment exports; ordinary files for GGUF weights, runtime binaries and diagnostics. Introduce SQLite only when implemented persistent records justify it; never store model binaries in the database. Exact schemas remain open. [EXPERIMENTS.md](EXPERIMENTS.md) owns reproducibility and historical record rules.
 
-## Platform and distribution boundaries
+Extend the existing [artifact manifest](../config/artifacts.json), portable provisioning and verified artifact reuse. Keep application-managed artifacts distinct from externally referenced local files. Exact import ownership semantics remain open; ordinary cleanup/uninstall must never delete externally referenced models. [Requirements](REQUIREMENTS.md) own catalogue, storage, onboarding and distribution requirements.
 
-[ADR-011](adr/ADR-011.md) owns the Windows-first decision: Windows x64 is the sole supported platform target until the complete Windows product reaches stable v1.0. Design for portability, implement for Windows, validate before expanding. Retain Avalonia and keep core application logic platform-independent where practical, without speculative abstractions, cross-platform build pipelines or unneeded compatibility layers. Windows ARM64, Linux x64/ARM64 and macOS Intel/Apple Silicon are post-v1.0 initiatives. Container and Linux VM/Proxmox deployment are deferred beyond initial Windows delivery.
+## Historical direction and supersession
 
-[Requirement F10](REQUIREMENTS.md#f10-windows-distribution-and-lifecycle) owns source, installer, portable and complete offline distribution requirements. Phase 7 selects installer technology and validates Windows packaging/lifecycle behaviour, including retained user data. Phase 8 provides automated Windows releases and publication. Prefer self-contained application distribution; whether runtime/models can be bundled depends on exact redistribution terms. Neither an installer technology nor a code-signing arrangement is selected now. Current portable PowerShell artifact storage is not an implemented desktop portable ZIP or complete offline application bundle.
+The pre-realignment architecture proposed an ASP.NET Core gateway, Beginner/Guided/Advanced configuration modes and Phase 6 local retrieval. The owner-approved realignment supersedes those proposals: use the typed in-process application boundary with managed llama-server, interchangeable journeys and Phase 6 educational laboratories. Full retrieval-augmented generation (RAG) implementation is deferred. No separate ASP.NET gateway is required. Ollama/ONNX comparisons remain historical research, not v1.0 backend commitments.
 
-## Technology direction
+Historical phase records and prior ADR text remain available, with explicit supersession notes. .NET 10, llama.cpp/GGUF, Windows-first delivery, incremental implementation and existing artifact protections remain approved.
 
-| Component | Direction | Commitment |
-|---|---|---|
-| Custom components | C# / .NET 10 | Accepted in ADR-006; no SDK required now |
-| Initial engine / format | llama.cpp / GGUF | Pinned Phase 1 artifacts; machine-specific evidence recorded separately |
-| Alternative provider | Ollama | Later option, no initial dependency |
-| Gateway | ASP.NET Core | Proposed Phase 3 |
-| Desktop | Avalonia | Proposed Phase 5 |
-| Results | JSON / CSV | Proposed Phase 4 |
-| Storage | SQLite only if necessary | No database now |
-| Distribution | Windows x64 source, installer, portable ZIP and offline bundle | Future Phase 7; installer technology deferred |
-| Containers / virtualisation | Docker, Linux VM / Proxmox | Deferred beyond initial Windows v1.0 delivery |
-| Documentation | Markdown / Mermaid | Used now |
-| CI | GitHub Actions for automated Windows releases | Future Phase 8; no workflow now |
+## Research provenance
 
-[Microsoft's support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) informed the .NET 10 LTS direction; choose a supported servicing release in Phase 3. The recorded Windows 10 execution is specific compatibility evidence, not a formal operating-system support policy; supported Windows versions and prerequisites must be determined and validated before distribution. Process separation improves observability but adds lifecycle/HTTP overhead and is not automatically a security boundary. See the [authoritative ADRs](adr/README.md).
+Sources reviewed during Phase 0 on 2026-12-10: [llama.cpp](https://github.com/ggml-org/llama.cpp), [build/backends](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md), [server documentation](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md), [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md), [Ollama FAQ](https://docs.ollama.com/faq), [ONNX execution providers](https://onnxruntime.ai/docs/execution-providers/), [Generate API](https://onnxruntime.ai/docs/genai/) and [Microsoft support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). These are retained historical research references, not newly reviewed claims. Upstream branches can change; validate the pinned artifacts before relying on capabilities.

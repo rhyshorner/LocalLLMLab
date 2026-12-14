@@ -1,115 +1,131 @@
 # Roadmap
 
-Approved sequence; educational documentation is maintained in every phase. Only this document owns phase status. No future phase is implemented by Phase 0.
+This document alone owns phase status and sequencing. The owner-approved education-first product and architectural realignment is documented; it authorises no Phase 2 implementation or publication. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
 
-Initial delivery targets the complete Windows x64 product through stable v1.0. Other operating systems and architectures are post-v1.0 work under [ADR-011](docs/adr/ADR-011.md). Product requirements live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); responsibilities below allocate them without authorising future implementation.
+The former Isolation / Integration / Benchmarking / User Interface / Local Knowledge / Deployment / Publication sequence for Phases 2–8 is superseded below. In particular, full RAG implementation is deferred and Phase 6 now delivers educational laboratories. Preserve completed engineering and historical evidence rather than reopening Phase 1.
 
-| Phase | Name | Primary deliverable | Status |
-|---|---|---|---|
-| 0 | Foundation | Product vision, requirements, progressive disclosure and platform decisions | Complete: documentation scope; see evidence below |
-| 1 | Local Inference | Run a small language model on ordinary hardware | Complete: 1A and 1B accepted; owner-verified local inference and 292 regression assertions |
-| 2 | Isolation | Establish and verify network isolation | Not started |
-| 3 | Integration | .NET gateway, shared configuration, catalogue and provisioning services | Not started |
-| 4 | Benchmarking | Resource estimation, measured compatibility and controlled comparisons | Not started |
-| 5 | User Interface | Avalonia workbench, guided onboarding and configuration modes | Not started |
-| 6 | Local Knowledge | Local retrieval and task-specific model guidance | Not started |
-| 7 | Deployment | Windows installer, portable distribution and offline bundle | Not started |
-| 8 | Publication | Automated Windows releases, educational guides and portfolio case study | Not started |
+| Phase | Name | Status |
+|---|---|---|
+| 0 | Engineering Foundation | Complete under approved criteria |
+| 1 | Local Inference Foundation | Complete: 1A/1B accepted, owner-verified inference and 292 successful assertions |
+| 2 | Security and Execution Isolation | Not started |
+| 3 | Inference Integration | Not started |
+| 4 | Model and Hardware Intelligence | Not started |
+| 5 | Desktop Workbench and Onboarding | Not started |
+| 6 | Educational Laboratories | Not started |
+| 7 | Product Integration and Packaging | Not started |
+| 8 | Release Acceptance and Publication | Not started |
 
-Phase 0 evidence and unresolved implementation selections: [PHASE_0.md](docs/phases/PHASE_0.md). These do not establish runtime readiness or verified compatibility.
+## Phase 0: Engineering Foundation
 
-**Next milestone:** Education-First Product Vision and Architectural Realignment, before Phase 2 implementation. This milestone has not started and requires separate authorisation; it does not add a numbered phase or authorise implementation in this checkpoint.
+Preserve the repository foundation, MIT licensing, persistent AGENTS.md, initial requirements, educational material and historical decisions. [Phase 0 evidence](docs/phases/PHASE_0.md) remains the historical acceptance record; original open questions are dated, not current status declarations.
 
-## Phase 0: Foundation
+## Phase 1: Local Inference Foundation
 
-**Purpose:** Define an evidence-based starting point without executable infrastructure.
+Preserve portable artifact storage/provisioning, pinned llama.cpp/GGUF manifests, integrity and filesystem protections, exact inference observations and limitations. [Phase 1 evidence](docs/phases/PHASE_1.md) records four owner-supplied CPU-only runs on one Windows 10 Pro x64 machine and owner-passed Windows PowerShell 5.1 suites: 243 storage plus 49 safety assertions, 292 in total. Safety uses synthetic native probes; this is not llama-server verification.
 
-**Scope and deliverables:** Documentation, primary-source research, accepted ADRs and future verification criteria. Approved product direction includes progressive disclosure and Windows-first delivery; this consolidation implements no future capabilities.
+Phase 1A, Phase 1B and overall Phase 1 are complete under approved criteria. Do not rerun completed tests or inference for this documentation task. Local GGUF execution with `--offline` supports a reasonable offline working assumption only. Independent disconnected offline acceptance remains unverified and mandatory in Phase 8, neither passed nor waived. The historical acceptance and observations remain intact.
 
-**Educational outcome:** Explain the project scope and distinguish proposals from evidence.
+## Phase 2: Security and Execution Isolation
 
-**Acceptance:** Required documents and links pass checks; open artifact/hardware decisions are disclosed.
+| Slice | Scope |
+|---|---|
+| 2A | Threat model, trust boundaries and security requirements |
+| 2B | Pinned llama-server capability and security feasibility checks |
+| 2C | Process ownership, lifecycle and containment |
+| 2D | Local endpoint security and connectivity verification |
 
-## Phase 1: Local Inference
+Exit: demonstrate safe launch, protected local access and termination of an owned inference process. Distinguish application connectivity policy from OS-enforced isolation. Authentication requirements must not be silently weakened if the runtime cannot satisfy them. [SECURITY.md](SECURITY.md) owns requirements; [PHASE_2A.md](docs/phases/PHASE_2A.md) is the bounded next-task specification, not completed work.
 
-Implementation stages: **Phase 1A — Preparation**, **Phase 1B — Execution and validation**, and **Phase 1 overall** are complete under the revised acceptance criteria. Owner-supplied evidence establishes four CPU-only runs with portable D-drive storage on the recorded Windows 10 configuration, plus 243 storage and 49 safety assertions passed in Windows PowerShell 5.1. Production code remained unchanged between the successful suites; only compiler staging in the safety fixture changed. See [evidence and acceptance](docs/phases/PHASE_1.md). These stages retain the approved nine-phase sequence. The Education-First Product Vision and Architectural Realignment milestone precedes Phase 2 implementation; neither begins in this checkpoint.
+## Phase 3: Inference Integration
 
-**Purpose:** Keep the first experiment to one engine and one small model on CPU.
+| Slice | Scope |
+|---|---|
+| 3A | .NET solution and application contracts |
+| 3B | Managed llama-server adapter and model lifecycle |
+| 3C | Streaming generation and cancellation |
+| 3D | Tokenisation, chat templates, timings and supported inspection |
+| 3E | Structured inference records and diagnostics |
 
-**Scope and deliverables:** Explicit engine acquisition; compatible model acquisition and checksum/provenance verification; reproducible Windows reference configuration, troubleshooting, initial compatibility evidence and baseline observations.
+Exit: reusable .NET integration supports verified model execution, streaming, inspection and safe resource release. Implement the approved four-project structure incrementally, without unused feature scaffolding. Teach the request, contract, process and evidence boundaries. Respect pinned capability results from 2B.
 
-**Educational outcome:** Explain weights, quantisation, tokenisation and inference.
+## Phase 4: Model and Hardware Intelligence
 
-**Acceptance:** Record engine/model identity, reproduction settings, successful CPU output, portable cache/temp placement, process-local environment restoration on success/failure, working-directory restoration on failure and artifact path containment; document hardware, runtime observations, recovery steps and limitations. Reuse existing experiment evidence. Do not require a gateway, UI or benchmark harness. Under the owner's revised acceptance decision, disconnected inference is a mandatory Phase 8 final release smoke test rather than a Phase 1 criterion.
+| Slice | Scope |
+|---|---|
+| 4A | Hardware and runtime capability inventory |
+| 4B | Curated model catalogue and local GGUF import |
+| 4C | GGUF metadata inspection |
+| 4D | Resource estimation and explainable recommendations |
+| 4E | Model provisioning and storage management |
 
-**Acceptance record:** Accepted. Engine/model identity, published-digest matches, reproduction settings, successful local output, preliminary resource/performance observations and quality limitations are recorded in the Phase 1 evidence. The owner verified both complete regression suites: 243 storage assertions plus 49 safety assertions, with successful PowerShell status and `Phase 1 safety validation succeeded: True`. No model/runtime ran in the storage suite; native execution in the safety suite used synthetic probes only. These owner results close the revised Phase 1 criteria without repeating tests for this checkpoint. Offline inference remains a reasonable working assumption supported by successful local GGUF execution with `--offline`, but independently unverified. The mandatory Phase 8 disconnected release smoke test is neither passed nor waived. Phase 2 retains isolation-control design, implementation and behaviour validation after the intervening milestone.
+Exit: hardware-aware model selection, inspection, import and verified provisioning. Teach detected hardware versus validated backend support, explain assumptions and preserve artifact ownership/provenance.
 
-## Phase 2: Isolation
+## Phase 5: Desktop Workbench and Onboarding
 
-**Purpose:** Make offline claims testable at an explicit boundary.
+| Slice | Scope |
+|---|---|
+| 5A | Avalonia shell and navigation |
+| 5B | Zero-prerequisite onboarding and guided journeys |
+| 5C | Functional local chat |
+| 5D | Model management and hardware interfaces |
+| 5E | Educational content and contextual explanations |
+| 5F | Settings, privacy controls and conversation persistence |
 
-**Scope and deliverables:** Security boundaries, offline execution and configuration safety. Network policy and evidence are defined in SECURITY.md, including negative tests and listener checks; preserve explicit provisioning and validate supported configuration/argument boundaries.
+Exit: a beginner can prepare and use a local model without a terminal or mandatory lessons. Support interchangeable journeys and optional educational depth, not permanently separated modes.
 
-**Educational outcome:** Distinguish local inference from enforced isolation.
+## Phase 6: Educational Laboratories
 
-**Acceptance:** Inference works under the defined restrictions; attempted prohibited traffic is detected/blocked; configuration safety controls and residual risks are recorded. Design, implement and validate appropriate isolation controls in this phase; the separate mandatory Phase 8 disconnected release smoke test does not replace these responsibilities.
+| Slice | Scope |
+|---|---|
+| 6A | Tokenisation Explorer |
+| 6B | Sampling Playground |
+| 6C | Context Explorer |
+| 6D | Model Inspector |
+| 6E | Hardware and Memory Explorer |
+| 6F | Inference Inspector |
+| 6G | Performance Laboratory |
+| 6H | Model Comparison Laboratory |
+| 6I | Curriculum completion |
 
-## Phase 3: Integration
+Deliver bounded vertical slices with incremental shared orchestration and experiment persistence. Exit: all eight laboratories are functional, educationally meaningful and explicit about evidence provenance. Complete the eight-domain curriculum at three independent depths. Laboratories teach concepts; recorded experiments investigate questions. No speculative plugin framework or mandatory full RAG implementation.
 
-**Purpose:** Expose local inference programmatically with visible settings.
+## Phase 7: Product Integration and Packaging
 
-**Scope and deliverables:** C#/.NET 10 ASP.NET Core gateway using the established local engine interface; shared configuration, extensible model catalogue and explicit provisioning services (F12, F14 and F15 foundations). Preserve a terminal workflow independent of the future GUI; define configuration/error behaviour.
+| Slice | Scope |
+|---|---|
+| 7A | Integrated workflows and experiment portability |
+| 7B | Accessibility, usability and error recovery |
+| 7C | Self-contained Windows release publishing |
+| 7D | Installer and portable edition |
+| 7E | Complete offline starter bundle |
+| 7F | Upgrade, migration and uninstall behaviour |
 
-**Educational outcome:** Trace HTTP requests and process boundaries.
+Exit: intended distributions are ready for release acceptance, subject to redistribution rights. Require repeatable versioned artifacts, checksums/notices, retained user data and explicit runtime/model replacement. Test migrations if persistent schemas exist. Packaging is not authorisation to publish. Teach installation versus provisioning and application-managed versus externally referenced storage.
 
-**Acceptance:** A documented local client request succeeds; streaming where supported, failures and lifecycle handling are verified without commercial AI APIs. Shared settings, catalogue validation and approved acquisition behave consistently across consumers and preserve artifact integrity/provenance controls.
+## Phase 8: Release Acceptance and Publication
 
-## Phase 4: Benchmarking
+| Slice | Scope |
+|---|---|
+| 8A | Clean-machine installation and onboarding |
+| 8B | Independently disconnected offline verification |
+| 8C | Security, data integrity and lifecycle acceptance |
+| 8D | Documentation and educational accuracy review |
+| 8E | GitHub presentation, screenshots and portfolio case study |
+| 8F | Owner-approved v1.0 publication |
 
-**Purpose:** Separate performance measurement from quality evaluation.
+Exit: satisfy all [mandatory v1.0 acceptance criteria](docs/REQUIREMENTS.md#mandatory-v10-acceptance), including the [offline scenario](docs/REQUIREMENTS.md#offline-acceptance-scenario) and release quality gates. The deferred independent Phase 1 offline requirement is explicitly included, with a separate Phase 1 configuration check if the bundled configuration changes. A disconnected smoke test does not certify sustained isolation. Publish claims traceable to evidence and obtain explicit owner approval before release.
 
-**Scope and deliverables:** Repeatable experiments with manifests, raw JSON/CSV data and metric definitions from docs/EXPERIMENTS.md. Hardware compatibility estimation and resource prediction use F13 inputs and are compared with measured validation; no algorithm is selected in this consolidation.
+## Potential intermediate milestones
 
-**Educational outcome:** Explain latency, throughput, memory and controlled comparisons.
+Phase 3 Developer Preview; Phase 5 Early Alpha; Phase 6 Educational Alpha; Phase 7 Beta; Phase 8 v1.0. These are potential checkpoints, not automatic publication authorisations.
 
-**Acceptance:** Repeat trials with pinned artifacts/configuration and disclose spread, errors, quality rubric and limits; optional acceleration is labelled. Distinguish estimates from validated compatibility, explain uncertainty and compare resource predictions against measurements without promising memory use or model quality.
+## Next authorised task boundary
 
-## Phase 5: User Interface
+The realignment documentation is ready for review. Phase 2A is specified and awaits separate implementation authorisation. No Phase 2A analysis deliverable, runtime capability check, application project, dependency installation, download or inference run is performed by this realignment. Open technical decisions are maintained in the [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register).
 
-**Purpose:** Make local experimentation approachable while exposing inference settings.
+<!-- Historical anchor compatibility for retained Phase 0/1 records. -->
+<a id="phase-1-local-inference"></a>
+<a id="phase-8-publication"></a>
 
-**Scope and deliverables:** Avalonia workbench over the shared integration services, with guided onboarding, model selection and Beginner/Guided/Advanced modes (F08, F11, F12). Provide configuration import/export, reproducible profiles and equivalent terminal commands (F15), with visible status, estimates and metrics.
-
-**Educational outcome:** Relate UI choices to underlying engine behaviour.
-
-**Acceptance:** Newcomers can reach first inference with explainable recommendations and explicit provisioning approval; experienced users can inspect/override supported settings. Mode transitions retain configuration without reinstalling, exported profiles/terminal commands reproduce settings, and inference remains usable without the GUI. Validate on the Windows x64 target and document recovery from common errors.
-
-## Phase 6: Local Knowledge
-
-**Purpose:** Ground prompts in explicitly selected local material.
-
-**Scope and deliverables:** Local ingestion, embeddings/retrieval, source attribution and storage/deletion controls; task-specific model guidance for local knowledge workloads (F09).
-
-**Educational outcome:** Distinguish retrieval from training and inspect retrieval errors.
-
-**Acceptance:** A repeatable local document experiment shows retrieved sources, evaluation, failure cases and deletion verification without unapproved data exposure. Explain task-specific recommendations and their evidence/limits without guaranteeing quality.
-
-## Phase 7: Deployment
-
-**Purpose:** Make the Windows x64 product accessible and reproducible through validated distributions.
-
-**Scope and deliverables:** Windows source setup, one `Setup.exe`, portable ZIP and complete offline bundle under F10. Select installer technology here; prefer self-contained application distribution. Validate dependency/model redistribution rights, release integrity, notices, installation, upgrade, uninstallation and treatment of user configurations/models/results. Establish automated Windows packaging for Phase 8 releases. Docker and Linux VM/Proxmox workflows are deferred beyond initial Windows v1.0 delivery.
-
-**Educational outcome:** Explain distribution choices, explicit provisioning, offline dependencies, storage ownership and safe cleanup.
-
-**Acceptance:** Validate Windows installation/upgrade/removal and clean portable execution; the complete offline bundle installs and executes without network access under appropriate redistribution licences. Preserve user data according to explicit choices, publish checksums/notices, document troubleshooting and record code-signing/publisher-authentication decisions. Do not generalise validation to untested Windows versions or other platforms.
-
-## Phase 8: Publication
-
-**Purpose:** Publish an honest, evidence-based educational account.
-
-**Scope and deliverables:** Automated Windows releases using Phase 7 packaging; comprehensive educational guides from onboarding through advanced experimentation, reproducible examples, measured findings and portfolio case study.
-
-**Educational outcome:** Communicate decisions, limitations and reproducibility.
-
-**Acceptance:** Windows release automation produces the approved distributions with integrity/licence material and validated setup guidance. A mandatory independent network-disconnected inference smoke test on the final Windows x64 release must pass before final release acceptance; retain the actual invocation, artifact/release identity, output, exit status and how disconnection was established. Use an authorised environment where disconnection will not disrupt business operations or remote access. Until then offline execution remains an unverified working assumption; the test is distinct from Phase 2 isolation-control validation and does not certify isolation. Published claims trace to evidence; links/examples are checked; publication receives explicit owner authorisation. Cross-platform expansion starts only after completion of the stable Windows v1.0 product and separate approval.
+Historical Phase 1 and Phase 8 links refer to the current foundation evidence and release acceptance above; their old names do not restore superseded roadmap scope.

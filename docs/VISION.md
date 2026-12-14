@@ -1,23 +1,19 @@
 # Vision
 
-Local LLM Lab is an accessible, transparent and reproducible environment for learning, configuring, running, benchmarking and experimenting with local language models. It guides users from their first inference through advanced AI experimentation while maintaining full visibility and control over the underlying technology.
+Local LLM Lab is a local-first educational workbench for learning what large language models (LLMs) are, how they work and how software integrates them. Education and practical experimentation are its primary purpose; a functional, private local AI assistant is its secondary purpose.
 
-The project serves people with no previous AI or programming experience and experienced technical users seeking advanced experimentation capabilities. Guided entry points should help newcomers begin while allowing users to inspect configuration and progressively explore advanced controls.
+Serve people with absolutely no prior LLM knowledge alongside developers seeking technical and mathematical exploration. Users must be able to install the application, prepare a model and chat without completing lessons. Education is optional, contextual and skippable.
 
-The foundational principles are simplicity, transparency, education, reproducibility, privacy, accessibility, modularity, measurability and user control. Each abstraction should reveal underlying technology. Prefer ordinary consumer hardware, CPU-compatible workflows, open standards and established engines.
+The approved product principles are education-first, local-first, privacy-first, transparency backed by evidence, beginner accessibility, technical usefulness, reproducible experimentation, progressive disclosure of complexity and explicit user ownership of data and artifacts. Preserve simplicity, modularity, measurability and user control. Every abstraction should make the technology easier to understand.
 
-Scope progresses from small local inference through isolation, integration, benchmarking, a desktop workbench, local retrieval and reproducible deployment. [Requirements](REQUIREMENTS.md) define capabilities; the [roadmap](../ROADMAP.md) owns timing. Education grows throughout development. Recommendations must explain their reasoning and remain overridable within technical and security constraints; beginner abstractions must not restrict advanced experimentation. [ADR-002](adr/ADR-002.md) records progressive disclosure of complexity.
+One desktop workbench offers interchangeable Quick Start, Guided Learning and Advanced Exploration journeys. These are entry paths, not permanently separated application modes. Educational depth is independent of journey: users may freely choose Beginner, Technical or Mathematical explanations. [ADR-002](adr/ADR-002.md) records this decision; [the curriculum](LEARNING_PATH.md) specifies the eight knowledge domains and laboratories.
 
-Windows x64 is the sole supported platform target through completion of a stable Windows v1.0 product. Design for portability, implement for Windows, validate before expanding. Other operating systems and architectures are post-v1.0 work; [ADR-011](adr/ADR-011.md) owns this platform decision. Product targets are distinct from measured compatibility on a specific machine.
+Prefer ordinary consumer hardware, CPU-compatible implementations, open standards and established engines. Windows x64 is the initial release platform; CPU-only inference is mandatory and dedicated GPU hardware is never required. [ADR-011](adr/ADR-011.md) owns platform direction. Product targets are distinct from compatibility measured on one machine.
 
-## Non-goals
+[Requirements](REQUIREMENTS.md) own approved scope and v1.0 acceptance; [architecture](ARCHITECTURE.md) describes the approved integration direction; [the roadmap](../ROADMAP.md) owns implementation sequence and status. Approved designs are not implemented capabilities. Phases 0 and 1 retain their completed evidence; later work requires separate authorisation.
 
-- Training foundational language models from scratch.
-- Implementing a custom neural network inference engine.
-- Competing with commercial AI assistants.
-- Requiring specialised enterprise hardware.
-- Depending on commercial AI APIs.
-- Introducing unnecessary microservices.
-- Obscuring inference through excessive abstraction.
+## Scope limits
 
-Models can produce inaccurate or biased text. Fluency, local execution and offline operation do not establish truth, safety or privacy.
+Do not implement a custom inference engine or require cloud AI services. The complete deferred v1.0 scope is maintained in [requirements](REQUIREMENTS.md#deferred-scope). Explaining training, fine-tuning, retrieval and other advanced techniques does not require implementing them.
+
+Models can produce inaccurate or biased text. Fluency and local execution do not establish truth, safety, network isolation or privacy. Evidence must distinguish measured observations, estimates and educational simulations.

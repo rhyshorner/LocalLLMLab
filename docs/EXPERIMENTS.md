@@ -1,12 +1,18 @@
 # Reproducible experiments
 
-The methodology below guides future controlled benchmarks; no formal benchmark implementation exists. [ADR-008](adr/ADR-008.md) owns the decision. [Phase 1 evidence](phases/PHASE_1.md#preliminary-inference-evidence) records owner-supplied preliminary inference and resource observations separately from formal benchmarking.
+The methodology below guides future experiments and controlled benchmarks; no formal benchmark implementation exists. [ADR-008](adr/ADR-008.md) owns the decision. [Phase 1 evidence](phases/PHASE_1.md#preliminary-inference-evidence) records owner-supplied preliminary inference and resource observations separately from formal benchmarking. Laboratories teach concepts; experiments investigate questions through recorded evidence.
 
 ## Record
 
 Record experiment ID/date, purpose, CPU/features/cores/threads, RAM, storage, GPU/VRAM if used, OS build and power settings. Include engine release/commit/build flags, model identity/source revision/SHA-256, quantisation, backend/drivers, context length, threads, batch/cache settings, tokenizer and prompt template.
 
-Retain exact non-sensitive test prompts and token counts, output limit, seed where supported, temperature, top-k/top-p, stop conditions and other effective sampling options. Record invocation/configuration, warm-up, repetitions, concurrency, cache reuse and whether loading is included. Preserve raw results, failures and known limitations. Phase 4 will use JSON for structured records and CSV for tabular measurements; no schema is implemented now.
+Retain exact non-sensitive test prompts and token counts, output limit, seed where supported, temperature, top-k/top-p, stop conditions and other effective sampling options. Record invocation/configuration, warm-up, repetitions, concurrency, cache reuse and whether loading is included. Preserve raw results, failures and known limitations. Use JSON for structured exports and CSV for tabular measurements as experiment features arrive incrementally in Phases 3, 6 and 7; no schema is implemented now.
+
+An experiment may contain multiple runs. Each run records model and runtime identities and hashes, a hardware snapshot, prompt and effective chat template, effective inference/sampling settings, execution status and termination reason, measurements, generated output and evidence provenance. Mark unavailable observations explicitly. Label results Measured, Estimated or Simulated using the [curriculum definitions](LEARNING_PATH.md#evidence-classification), including exported records.
+
+Preserve historical runs; a rerun creates a new record rather than overwriting evidence. Reproducibility does not guarantee deterministic output across environments. Introduce orchestration and persistence incrementally without a speculative plugin framework. SQLite is justified only by an implemented persistence need; exact schemas remain open. Model comparisons run sequentially with one loaded model and one active generation.
+
+Saved experiments and exports may contain sensitive prompts and outputs: saving is explicit and retention/deletion is user-controlled. Exclude that content from diagnostic logs by default; experiment records are separate from diagnostics. Provide configurable local conversation history and temporary conversations under the [privacy requirements](../SECURITY.md#privacy-and-connectivity-policy).
 
 ## Metrics
 

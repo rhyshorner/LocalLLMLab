@@ -1,55 +1,48 @@
 # Local LLM Lab
 
-An accessible, transparent and reproducible environment for learning, configuring, running, benchmarking and experimenting with local language models on ordinary consumer hardware.
+A local-first educational workbench for understanding large language models, exploring their behaviour and integrating them into software. Education and practical experimentation come first; a private local assistant is a secondary purpose. Beginners can prepare a model and chat without taking lessons, while experienced users can explore technical and mathematical explanations.
 
-The motivation is understanding: see which model runs, which settings affect it, where data goes and what measurements show. The principles are simplicity, transparency, education, reproducibility, privacy, accessibility, modularity, measurability and user control.
-
-For people with no previous AI or programming experience and technical users seeking advanced experimentation. The planned product guides users from first inference to advanced controls with explainable, overridable recommendations and inspectable configuration. Start with the [learning path](docs/LEARNING_PATH.md); [VISION.md](docs/VISION.md) defines the product direction.
+The product targets ordinary consumer hardware with mandatory CPU-only inference, transparent settings, reproducible experiments and user-owned local data. No mandatory account, cloud AI dependency or telemetry. These are approved product requirements; completed capabilities and evidence are described below.
 
 ## Status
 
-Phase 0 is approved. Phase 1, including 1A and 1B, is complete under the revised acceptance criteria. The owner validated portable CPU-only inference from `D:\LocalLLMLab` on one Windows 10 Pro x64 machine, using the pinned runtime/model with matching published digests. Four runs provide preliminary performance and memory observations, alongside response-quality limitations. The owner also passed 243 storage assertions and 49 safety assertions in Windows PowerShell 5.1: 292 successful regression assertions, with synthetic native probes rather than models in the safety suite. Independent disconnected inference remains unverified and mandatory at Phase 8 final release acceptance. The next milestone is **Education-First Product Vision and Architectural Realignment**, before Phase 2 implementation; that work has not started. See [Phase 1 evidence and acceptance](docs/phases/PHASE_1.md), the [reproduction tutorial](docs/tutorials/FIRST_INFERENCE.md) and historical [Phase 0 evidence](docs/phases/PHASE_0.md).
+Phases 0 and 1 are complete under approved criteria. The owner validated portable CPU-only inference from `D:\LocalLLMLab` on one Windows 10 Pro x64 machine with matching published runtime/model digests. Four runs provide preliminary performance/memory observations and response-quality limitations. The owner passed 243 storage and 49 safety assertions in Windows PowerShell 5.1: **292 successful assertions**, with synthetic native probes in the safety suite.
 
-## Proposed architecture
+The owner-approved education-first product and architectural realignment is now documented. **Phase 2 has not started.** The bounded [Phase 2A specification](docs/phases/PHASE_2A.md) is ready for separately authorised work. No desktop application, managed-server integration or laboratories are implemented by this documentation change.
 
-```mermaid
-flowchart LR
-    CLI[Engine CLI: Phase 1] --> Engine[llama.cpp process]
-    UI[Avalonia: Phase 5] --> Gateway[ASP.NET Core: Phase 3]
-    Gateway -->|Loopback HTTP| Engine
-    Engine --> Weights[User-provisioned GGUF]
-    Gateway -. Phase 6 .-> Retrieval[Local retrieval]
-```
+Independent disconnected offline operation remains **unverified and mandatory at Phase 8 acceptance**. Local GGUF execution with `--offline` is supporting evidence for a working assumption, not proof of network isolation. See [Phase 1 evidence](docs/phases/PHASE_1.md), the [current CLI tutorial](docs/tutorials/FIRST_INFERENCE.md) and [historical Phase 0 evidence](docs/phases/PHASE_0.md).
 
-The engine/model combination has run locally on the recorded machine; later application components remain proposed. Provisioning explicitly acquires resources. Successful local GGUF execution with `--offline` supports offline inference as a reasonable working assumption, but independent network-disconnected execution remains unverified until Phase 8 final release acceptance. This deferral is not a passed test or proof of privacy/network isolation; Phase 2 still owns isolation controls and validation.
+## Approved product direction
 
-Future product work includes hardware compatibility estimates, an extensible model catalogue, guided onboarding and three configuration modes sharing the same settings; terminal inference remains independent of the GUI. These capabilities are requirements, not implemented features. [REQUIREMENTS.md](docs/REQUIREMENTS.md) owns their details and the planned source, installer, portable and complete offline distributions.
+One Avalonia/.NET 10 workbench offers interchangeable Quick Start, Guided Learning and Advanced Exploration journeys. Optional Beginner, Technical and Mathematical educational depths cover eight knowledge domains and eight laboratories. Users can move freely between journeys and depths. Every result must distinguish Measured, Estimated and Simulated evidence.
 
-Windows x64 is the sole supported platform target through completion of stable Windows v1.0. Avalonia remains the planned desktop framework; other platforms are post-v1.0 work under [ADR-011](docs/adr/ADR-011.md). Design for portability, implement for Windows, validate before expanding. The one validated Windows 10 configuration does not establish a formal operating-system support policy.
+Managed llama-server is the planned primary backend for interactive chat and laboratories; llama-cli remains for standalone inference, diagnostics, command-line education and independent checks. A typed application boundary separates the UI from HTTP and process arguments. Pinned server capabilities and authentication still require validation. [Architecture](docs/ARCHITECTURE.md) defines the four-project layered modular monolith; [decisions](docs/adr/README.md) identify superseded guidance.
+
+Windows x64 is the initial release platform, with Windows 11 the primary support target. Windows 10 compatibility, exact hardware requirements and optional GPU scope await validation. Planned formats are a self-contained installer, portable ZIP, complete offline starter bundle and source distribution. Current portable artifact scripts do not constitute those application packages.
 
 ## Roadmap
 
-0. Foundation
-1. Local Inference
-2. Isolation
-3. Integration
-4. Benchmarking
-5. User Interface
-6. Local Knowledge
-7. Deployment
-8. Publication
+0. Engineering Foundation — complete.
+1. Local Inference Foundation — complete.
+2. Security and Execution Isolation.
+3. Inference Integration.
+4. Model and Hardware Intelligence.
+5. Desktop Workbench and Onboarding.
+6. Educational Laboratories.
+7. Product Integration and Packaging.
+8. Release Acceptance and Publication.
 
-[ROADMAP.md](ROADMAP.md) owns phase status, scope and acceptance. Education accompanies every phase.
+[ROADMAP.md](ROADMAP.md) alone owns phase status, scope and exit criteria. Later phases and publication require separate authorisation.
 
 ## Documentation
 
-- [Vision](docs/VISION.md) and [requirements](docs/REQUIREMENTS.md)
-- [Architecture and research](docs/ARCHITECTURE.md) and [decisions](docs/adr/README.md)
-- [Glossary](docs/GLOSSARY.md) and [learning path](docs/LEARNING_PATH.md)
-- [Hardware](docs/HARDWARE.md), [model selection](docs/MODEL_SELECTION.md) and [experiments](docs/EXPERIMENTS.md)
-- [Pinned artifact manifest](config/artifacts.json), [first-inference tutorial](docs/tutorials/FIRST_INFERENCE.md) and [Phase 1 validation](docs/phases/PHASE_1.md)
-- [Contributing](CONTRIBUTING.md), [security](SECURITY.md) and [agent guidance](AGENTS.md)
+- [Vision](docs/VISION.md), [requirements and v1.0 acceptance](docs/REQUIREMENTS.md)
+- [Architecture](docs/ARCHITECTURE.md), [decision records](docs/adr/README.md), [privacy and security](SECURITY.md)
+- [Curriculum and laboratory specifications](docs/LEARNING_PATH.md), [glossary](docs/GLOSSARY.md)
+- [Hardware](docs/HARDWARE.md), [model selection](docs/MODEL_SELECTION.md), [experiments](docs/EXPERIMENTS.md)
+- [Pinned manifest](config/artifacts.json), [first-inference tutorial](docs/tutorials/FIRST_INFERENCE.md), [Phase 1 validation](docs/phases/PHASE_1.md)
+- [Contributing](CONTRIBUTING.md), [agent guidance](AGENTS.md)
 
 ## Licensing
 
-Project-authored material uses the [MIT licence](LICENSE), copyright Rhys Horner. Model weights, runtimes and dependencies retain their own licences and notices; MIT does not relicense those artifacts. Review the exact acquired versions before use or redistribution.
+Project-authored material uses the [MIT licence](LICENSE), copyright Rhys Horner. Model weights, runtimes and dependencies retain their own licences and notices; MIT does not relicense them. Review exact component redistribution rights before publishing packages.

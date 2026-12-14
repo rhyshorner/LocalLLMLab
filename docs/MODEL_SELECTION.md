@@ -11,6 +11,8 @@ These were Phase 0 source-model candidates. Phase 1A pins Qwen's 0.5B Q4_K_M GGU
 
 ## Phase 1 selection gate
 
+The following preserves the Phase 1 selection guidance. The approved product adds a curated-first catalogue and compatible local GGUF import under [F14](REQUIREMENTS.md#f14-curated-model-catalogue), not unrestricted remote discovery. Distinguish family, variant, quantisation/representation and specific artifact. Exact catalogue schema and initial selection remain open. Imported provenance may be unknown and must be disclosed; externally referenced models must never be deleted by ordinary application cleanup. The existing 0.5B artifact is an offline starter candidate, not an approved redistributed package.
+
 Evaluate parameter count, quantisation availability, engine compatibility, memory requirements, instruction-following behaviour, licensing, source provenance, checksum availability, educational suitability and reproducible acquisition. Check the exact engine build and artifact lineage for each GGUF quantisation; the one tested Phase 1 pairing does not establish compatibility or quality for other sizes, quantisations or model families.
 
 Record source revision, GGUF publisher, conversion lineage, immutable artifact URL/revision, filename, size, quantisation, tokenizer/chat template, licences and engine release/commit. Prefer official or traceable conversions over anonymous reuploads. Record conversion tools/settings if conversion is necessary; source weights are not directly interchangeable with GGUF.

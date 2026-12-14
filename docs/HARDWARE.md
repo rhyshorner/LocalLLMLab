@@ -1,6 +1,8 @@
 # Hardware experimentation targets
 
-The tiers below are unverified targets for quantised models, not guaranteed requirements. B means roughly one billion parameters. [Phase 1 evidence](phases/PHASE_1.md) records preliminary CPU-only measurements on one Windows 10 x64 machine; these do not validate the tier ranges or a general OS support policy. Windows x64 is the product target under [ADR-011](adr/ADR-011.md).
+The tiers below are historical, illustrative experimentation ranges for quantised models, not product system requirements or validated compatibility. B means roughly one billion parameters. [Phase 1 evidence](phases/PHASE_1.md) records preliminary CPU-only measurements on one Windows 10 x64 machine; these do not validate the tier ranges or a general OS support policy. Windows x64 is the product target under [ADR-011](adr/ADR-011.md).
+
+The approved product validation candidates are 8 GB RAM minimum and 16 GB recommended; neither is an established requirement. The historical 4 GB experiment tier below is not an approved product minimum. Windows 11 is the primary support target; Windows 10 and exact hardware requirements await dependency support and validation. CPU-only inference is mandatory; dedicated GPU hardware is not required. Detected GPU capability does not establish supported inference acceleration.
 
 | Tier | System RAM | Indicative model range |
 |---|---|---|

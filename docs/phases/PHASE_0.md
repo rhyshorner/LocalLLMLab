@@ -29,3 +29,7 @@ These are expected implementation gates, not missing Phase 0 architecture decisi
 ## Owner checkpoint
 
 Phase 0 was reviewed and approved before Phase 1A. The foundation already exists in commit `2acdb60` (`Phase 0`); its recorded verification evidence is reused. The requested foundation checkpoint preserves that existing history rather than rewriting it. Phase 1A preparation is authorised; Phase 1B provisioning and inference are deferred to a separate machine and are not authorised in this session.
+
+## Historical context after product realignment, 2026-12-15
+
+The original evidence and handoff above are retained as historical records. Their phase allocations, open selections and offline-test timing describe that checkpoint, not the current roadmap. The accepted Phase 1 evidence subsequently closes its approved criteria; independent disconnected acceptance is mandatory in Phase 8. The owner-approved realignment supersedes the old gateway, configuration modes and Phase 6 retrieval direction. [Current roadmap](../../ROADMAP.md), [requirements](../REQUIREMENTS.md) and [ADR index](../adr/README.md) own the updated direction. No historical verification is withdrawn or new runtime evidence claimed.
