@@ -14,7 +14,7 @@ Existing identifiers are retained for continuity; changed meanings are explicit.
 | F04 | Supported measured observations with evidence provenance | 1 observations; 3 inspection; 6 laboratories |
 | F05 | Typed application integration with managed llama-server, replacing proposed gateway | 2 feasibility; 3 implementation |
 | F06 | Reproducible experiments with preserved runs and JSON/CSV export | 3 records; 6 laboratory slices; 7 integration |
-| F07 | Eight knowledge domains, three independent depths and optional contextual education | 5 content foundation; 6 curriculum completion |
+| F07 | Eight knowledge domains, three independent depths and optional contextual education, including LLM security/privacy and engineering case studies as specified below | 5 content foundation; 6 curriculum completion |
 | F08 | Unified Avalonia desktop, streaming chat, cancellation and multi-turn conversations | 5 |
 | F09 | Historical full local retrieval requirement deferred; educational RAG coverage retained | 6 education; full implementation outside mandatory v1.0 |
 | F10 | Four Windows distribution formats and lifecycle requirements below | 7 preparation; 8 release acceptance |
@@ -39,6 +39,12 @@ Existing identifiers are retained for continuity; changed meanings are explicit.
 | N10 | Progressive disclosure, optional learning and overridable recommendations within technical/security constraints | Journeys below; ADR-002 |
 | N11 | No mandatory accounts or advertising infrastructure | SECURITY.md |
 | N12 | Portable core logic where practical, without speculative cross-platform infrastructure | ADR-011 and architecture |
+
+## F07: Security education within the existing curriculum
+
+Cover LLM security, privacy, trust boundaries and threat modelling through the existing eight knowledge domains and laboratories. The [curriculum security mapping](LEARNING_PATH.md#security-and-privacy-across-the-curriculum) specifies educational coverage of T1–T8 from [SECURITY.md](../SECURITY.md#threat-assessment), which remains authoritative for engineering threats and mitigations.
+
+Use LocalLLMLab's actual engineering decisions and recorded evidence as case studies, distinguishing approved designs, implemented controls and verified behaviour. Provide optional contextual explanations and clearly labelled educational simulations under the existing evidence classifications. Simulations must not imply measured security behaviour or execute harmful actions. No additional major laboratory or mandatory lesson is required; users may skip this material and continue chatting. Include this coverage in the existing Phase 5 content foundation, Phase 6 curriculum completion and Phase 8 educational accuracy review.
 
 ## F11: Guided onboarding
 

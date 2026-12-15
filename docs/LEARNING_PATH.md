@@ -17,6 +17,25 @@ This is the approved curriculum and v1.0 laboratory target, not a claim of compl
 
 Cover the wider lifecycle, including training, transformers, attention, embeddings, inference, RAG and software integration. Educational coverage does not require production-scale training, fine-tuning or implementation of every technique. Concepts link across domains and laboratories.
 
+## Security and privacy across the curriculum
+
+Teach LLM security, privacy, trust boundaries (where data or authority crosses between components) and threat modelling (identifying assets, plausible threats, mitigations and residual risks). Integrate these topics into the existing domains, contextual explanations and laboratories; do not add a ninth major laboratory or make security lessons prerequisites for chat. [SECURITY.md](../SECURITY.md#threat-assessment) remains the authoritative engineering threat model, not a duplicate set of curriculum requirements.
+
+| Engineering threat | Educational concepts and existing curriculum connections |
+|---|---|
+| T1 Malformed or substituted artifact | Model Files and Quantisation / Model Inspector: distinguish integrity, provenance, authenticity and safety; a matching hash does not prove a model or executable safe |
+| T2 Unauthorised endpoint use | AI Application Engineering / Inference Inspector: loopback access, session authentication, route protection and why local services still need trust boundaries |
+| T3 Unintended communication | AI Application Engineering and Prompting and Conversations: explicit provisioning, application offline mode, external requests and the limits of local-inference privacy claims |
+| T4 Lost process ownership or exhaustion | Hardware and Resources / Performance Laboratory: owned processes, cancellation, resource estimates versus enforced limits and failure containment |
+| T5 Filesystem damage | Model Files and Quantisation / Model Inspector: path containment, managed versus externally referenced models, ownership and safe cleanup |
+| T6 Private content/credential disclosure | Prompting and Conversations and AI Application Engineering: diagnostic logs versus saved records, credentials, exports, retention and deletion limitations |
+| T7 Generated output gains authority | Prompting and Conversations / Inference Inspector: generated text is untrusted data; distinguish showing a command from authorising its execution, and rendering content from fetching remote resources |
+| T8 Misleading success or evidence | Performance and Evaluation / Performance Laboratory: preserve failures and historical runs, disclose unsupported observations and distinguish measured, estimated and simulated evidence |
+
+Use LocalLLMLab's actual engineering decisions as optional case studies: pinned manifests and digest checks, storage protections and external-file ownership, typed application boundaries, the managed-server authentication requirement, owned-process lifecycle and the separately deferred disconnected acceptance test. Link to [ADRs](adr/README.md), the threat model and recorded phase evidence. Clearly distinguish approved decisions from implemented controls and verified behaviour; do not teach planned endpoint or containment controls as proven protections.
+
+Offer Beginner explanations, Technical boundary/failure analysis and Mathematical treatment only where meaningful (for example, estimated resource budgets and their assumptions). Optional contextual explanations may appear during model provisioning, configuration, chat, logging/export and existing laboratory activities. Clearly labelled educational simulations may illustrate rejected requests, unsafe paths or resource exhaustion without executing harmful actions or making external requests; they are illustrative, not security tests or evidence that a mitigation works. Apply the evidence classification below and keep all lessons skippable.
+
 ## Independent educational depths
 
 Users may freely switch among Beginner (plain explanations and intuitive examples), Technical (engineering concepts, implementation and terminology) and Mathematical (formulas, assumptions and underlying relationships). Depth is independent of Quick Start, Guided Learning and Advanced Exploration journeys. For example, sampling can show an intuitive weighted choice, explain temperature/filter order, or explore a temperature-scaled softmax formula with its assumptions.
