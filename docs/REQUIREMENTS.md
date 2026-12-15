@@ -146,12 +146,12 @@ Not mandatory for v1.0: production-scale training; fine-tuning/LoRA (low-rank ad
 
 ## Open decisions and validation register
 
-No implementation is selected or evidence implied for the following. Follow linked specifications rather than inferring approval from an example.
+The following decisions and validation requirements remain open. Partial observations in linked evidence do not establish complete support or select a production implementation. Follow linked specifications rather than inferring approval from an example.
 
 | Open item | Resolution stage |
 |---|---|
-| Actual pinned llama-server capabilities and endpoint authentication implementation: required-route coverage, session credential delivery/rotation/exposure, readiness and local-only execution | 2B feasibility; 2D verification; [Phase 2A handoff](../SECURITY.md#feasibility-handoff-and-supported-claims) defines the questions, not their answers |
-| Windows containment mechanism, including whether Job Objects are justified; owned-descendant cleanup after abrupt parent exit; exact enforceable resource limits and failure behaviour | 2B runtime feasibility; 2C mechanism evaluation before reliance; [Phase 2A handoff](../SECURITY.md#feasibility-handoff-and-supported-claims) |
+| Actual pinned llama-server capabilities and endpoint authentication implementation: resolve the required health-route authentication gap before resuming; remaining route coverage, credential rotation, inference/streaming/probabilities/timings and missing-artifact behaviour are unverified | 2B blocked/incomplete; measured results and scope in [Phase 2B evidence](phases/PHASE_2B.md); 2D integrated verification still required |
+| Windows containment mechanism, including whether Job Objects are justified; owned-descendant cleanup after abrupt parent exit; exact enforceable resource limits and failure behaviour. Resolve output-limit semantics: launch `--predict 16` but /props reported `n_predict=-1` and `max_tokens=-1`; no generation tested | 2B runtime feasibility remains open; 2C mechanism evaluation before reliance; [Phase 2B evidence](phases/PHASE_2B.md#capability-matrix) and [Phase 2A handoff](../SECURITY.md#feasibility-handoff-and-supported-claims) |
 | Exact catalogue schema, initial models and import ownership semantics | 4B/4E |
 | Resource algorithms and compatibility thresholds | 4D |
 | Exact persistence schemas | Implemented records in 3/5/6/7 as justified |

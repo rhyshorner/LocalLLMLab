@@ -1,6 +1,6 @@
 # Roadmap
 
-This document alone owns phase status and sequencing. The owner-approved education-first product and architectural realignment is documented at `241a268`. The owner subsequently authorised Phase 2A only; later work and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
+This document alone owns phase status and sequencing. The owner-approved education-first product and architectural realignment is documented at `241a268`. Phase 2A is owner-accepted; bounded Phase 2B preparation and pinned-runtime validation were subsequently authorised. The validation has reached the blocker below; later work and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
 
 The former Isolation / Integration / Benchmarking / User Interface / Local Knowledge / Deployment / Publication sequence for Phases 2–8 is superseded below. In particular, full RAG implementation is deferred and Phase 6 now delivers educational laboratories. Preserve completed engineering and historical evidence rather than reopening Phase 1.
 
@@ -8,7 +8,7 @@ The former Isolation / Integration / Benchmarking / User Interface / Local Knowl
 |---|---|---|
 | 0 | Engineering Foundation | Complete under approved criteria |
 | 1 | Local Inference Foundation | Complete: 1A/1B accepted, owner-verified inference and 292 successful assertions |
-| 2 | Security and Execution Isolation | In progress: 2A documentation complete, ready for owner review; 2B–2D not started |
+| 2 | Security and Execution Isolation | In progress: 2A accepted; 2B blocked/incomplete; 2C–2D not started |
 | 3 | Inference Integration | Not started |
 | 4 | Model and Hardware Intelligence | Not started |
 | 5 | Desktop Workbench and Onboarding | Not started |
@@ -30,14 +30,16 @@ Phase 1A, Phase 1B and overall Phase 1 are complete under approved criteria. Do 
 
 | Slice | Scope | Status |
 |---|---|---|
-| 2A | Threat model, trust boundaries and security requirements | Complete: documentation deliverables and focused consistency checks; ready for owner review |
-| 2B | Pinned llama-server capability and security feasibility checks | Not started |
+| 2A | Threat model, trust boundaries and security requirements | Complete and accepted by owner |
+| 2B | Pinned llama-server capability and security feasibility checks | Blocked/incomplete: partial measured evidence; required GET /health bypasses session authentication in tested configuration |
 | 2C | Process ownership, lifecycle and containment | Not started |
 | 2D | Local endpoint security and connectivity verification | Not started |
 
 Exit: demonstrate safe launch, protected local access and termination of an owned inference process. This overall Phase 2 exit is not yet met. Distinguish application connectivity policy from OS-enforced isolation. Authentication requirements must not be silently weakened if the runtime cannot satisfy them. [SECURITY.md](SECURITY.md) owns the assessed threat model and requirements; [PHASE_2A.md](docs/phases/PHASE_2A.md) retains the bounded task specification.
 
 Phase 2A completion: SECURITY.md identifies assets, actors, entry points, trust boundaries, prioritised threats, mitigations and residual risks; S01–S12 map requirements to observable future positive/negative checks and phase allocations. The feasibility handoff prepares authentication, process ownership and resource-limit questions for 2B/2C. Local documentation links/anchors, mapping coverage, whitespace and documentation-only scope are checked. No runtime/security validation is claimed, no new ADR is needed, and Phase 0/1 evidence remains unchanged.
+
+Phase 2B.2 checkpoint: reused the provisioned pinned artifacts; verified 51 native files against the archive; measured ordinary-user native launch, explicit owned loopback listener, inspection-route authentication, tokenisation and template application. [PHASE_2B.md](docs/phases/PHASE_2B.md) owns the capability matrix and evidence. Stopped at the public required health route before successful generation, streaming, rotation or remaining route tests. Output-limit semantics also remain unresolved. Temporary owned servers and credentials were cleaned up; no Phase 2C/2D implementation or acceptance is implied.
 
 ## Phase 3: Inference Integration
 
@@ -124,7 +126,7 @@ Phase 3 Developer Preview; Phase 5 Early Alpha; Phase 6 Educational Alpha; Phase
 
 ## Next authorised task boundary
 
-Phase 2A documentation is complete and ready for owner review. Stop here: Phase 2B capability/security feasibility checks await separate authorisation. No application code, dependencies, artifacts, native processes or network settings were introduced or changed in Phase 2A; no tests or inference were rerun. Open technical decisions remain in the [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register). Endpoint protection cannot be weakened to work around a later feasibility failure.
+Stop for owner review of the Phase 2B required-route authentication blocker. No runtime replacement, proxy, public-health exception or reduced authentication requirement is approved by this checkpoint. Resume affected capability tests only after an explicitly approved resolution; do not advance to Phase 2C/2D or claim Phase 2B complete. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains remaining validation questions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
 
 <!-- Historical anchor compatibility for retained Phase 0/1 records. -->
 <a id="phase-1-local-inference"></a>

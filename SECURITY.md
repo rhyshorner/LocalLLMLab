@@ -1,6 +1,6 @@
 # Privacy, security and offline execution
 
-This document contains the Phase 2A threat assessment and security requirements, prepared for owner review against the approved architecture at `241a268`. It is design analysis, not runtime verification. Existing Phase 1 artifact/path controls and owner evidence are preserved in [Phase 1](docs/phases/PHASE_1.md). Managed-server security is not implemented or validated. [ROADMAP.md](ROADMAP.md) owns completion status; [the Phase 2A specification](docs/phases/PHASE_2A.md) defines this task's scope.
+This document contains the owner-accepted Phase 2A threat assessment and security requirements against the approved architecture at `241a268`. Requirements are distinct from verification evidence: [Phase 2B](docs/phases/PHASE_2B.md) records partial pinned-server observations and a blocking required-route authentication gap, not production security acceptance. Existing Phase 1 artifact/path controls and owner evidence are preserved in [Phase 1](docs/phases/PHASE_1.md). [ROADMAP.md](ROADMAP.md) owns completion status; [the Phase 2A specification](docs/phases/PHASE_2A.md) defines the threat-model task's scope.
 
 ## Privacy and connectivity policy
 
@@ -84,7 +84,7 @@ Preserve the existing Phase 1 disclosures: extracted DLLs are not individually r
 
 ## Requirements-to-verification mapping
 
-These IDs identify the requirements in this document without creating a second requirements catalogue. All checks below are **future, unexecuted**. Phase 2B establishes capability/security feasibility; 2C implements lifecycle/containment; 2D validates endpoint/connectivity behaviour. Later feature checks stay with their implementation phases. A negative test deliberately exercises a prohibited action or failure. Document checks performed in Phase 2A do not satisfy any runtime check here.
+These IDs identify the requirements in this document without creating a second requirements catalogue. They are verification obligations, not passed checks. [Phase 2B evidence](docs/phases/PHASE_2B.md) identifies the limited observations already made and what remains blocked or unexecuted. Phase 2B establishes capability/security feasibility; 2C implements lifecycle/containment; 2D validates endpoint/connectivity behaviour. Later feature checks stay with their implementation phases. A negative test deliberately exercises a prohibited action or failure. Document checks performed in Phase 2A do not satisfy any runtime check here. The observed public health route is a blocker under the current requirements, not an approved exception.
 
 | ID / requirement reference | Observable acceptance and negative checks | Allocation |
 |---|---|---|
