@@ -144,8 +144,8 @@ No implementation is selected or evidence implied for the following. Follow link
 
 | Open item | Resolution stage |
 |---|---|
-| Actual pinned llama-server capabilities and endpoint authentication implementation | 2B feasibility; 2D verification |
-| Windows containment mechanism, including whether Job Objects are justified; enforceable resource limits | 2C, with feasibility recorded before reliance |
+| Actual pinned llama-server capabilities and endpoint authentication implementation: required-route coverage, session credential delivery/rotation/exposure, readiness and local-only execution | 2B feasibility; 2D verification; [Phase 2A handoff](../SECURITY.md#feasibility-handoff-and-supported-claims) defines the questions, not their answers |
+| Windows containment mechanism, including whether Job Objects are justified; owned-descendant cleanup after abrupt parent exit; exact enforceable resource limits and failure behaviour | 2B runtime feasibility; 2C mechanism evaluation before reliance; [Phase 2A handoff](../SECURITY.md#feasibility-handoff-and-supported-claims) |
 | Exact catalogue schema, initial models and import ownership semantics | 4B/4E |
 | Resource algorithms and compatibility thresholds | 4D |
 | Exact persistence schemas | Implemented records in 3/5/6/7 as justified |

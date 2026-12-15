@@ -1,12 +1,12 @@
 # Phase 2A task specification: threat model and security requirements
 
-Status is owned by [ROADMAP.md](../../ROADMAP.md): not started. This is a bounded specification for separately authorised future work, not the Phase 2A threat-model deliverable. Do not begin it during documentation realignment.
+Status and completion evidence are owned by [ROADMAP.md](../../ROADMAP.md#phase-2-security-and-execution-isolation). This retained specification defines the authorised Phase 2A scope; the assessed threat model and requirements-to-verification mapping are maintained only in [SECURITY.md](../../SECURITY.md#threat-assessment). Completing this documentation does not authorise Phase 2B or demonstrate runtime security.
 
 ## Objective and inputs
 
 Define a lightweight threat model, explicit trust boundaries and meaningful security requirements for the approved local desktop and managed llama-server architecture. Reuse [SECURITY.md](../../SECURITY.md), [architecture](../ARCHITECTURE.md), [ADR-007](../adr/ADR-007.md), [ADR-012](../adr/ADR-012.md), the [open decision register](../REQUIREMENTS.md#open-decisions-and-validation-register) and historical [Phase 1 evidence](PHASE_1.md). Preserve completed Phase 0/1 acceptance, manifests and existing protections; do not reopen their testing.
 
-## Bounded work, once authorised
+## Bounded work
 
 - Identify assets, actors, entry points and trust boundaries: acquisition/import, managed versus external files, application layers, native process, loopback endpoint, saved/exported content and rendering.
 - Describe plausible threats, mitigations, residual risks and supported guarantees. Cover malformed artifacts, endpoint access/exhaustion, unintended connectivity, process orphans, sensitive diagnostics and generated-output authority.

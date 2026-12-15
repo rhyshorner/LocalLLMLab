@@ -8,7 +8,7 @@ The product targets ordinary consumer hardware with mandatory CPU-only inference
 
 Phases 0 and 1 are complete under approved criteria. The owner validated portable CPU-only inference from `D:\LocalLLMLab` on one Windows 10 Pro x64 machine with matching published runtime/model digests. Four runs provide preliminary performance/memory observations and response-quality limitations. The owner passed 243 storage and 49 safety assertions in Windows PowerShell 5.1: **292 successful assertions**, with synthetic native probes in the safety suite.
 
-The owner-approved education-first product and architectural realignment is now documented. **Phase 2 has not started.** The bounded [Phase 2A specification](docs/phases/PHASE_2A.md) is ready for separately authorised work. No desktop application, managed-server integration or laboratories are implemented by this documentation change.
+The owner-approved education-first realignment is committed at `241a268`. **Phase 2A documentation is complete and ready for owner review**, with the assessed [threat model and security requirements](SECURITY.md#threat-assessment) defined by the [Phase 2A specification](docs/phases/PHASE_2A.md). [The roadmap](ROADMAP.md) owns status: Phase 2B and later work have not started. No desktop application, managed-server integration or runtime security verification is delivered by Phase 2A.
 
 Independent disconnected offline operation remains **unverified and mandatory at Phase 8 acceptance**. Local GGUF execution with `--offline` is supporting evidence for a working assumption, not proof of network isolation. See [Phase 1 evidence](docs/phases/PHASE_1.md), the [current CLI tutorial](docs/tutorials/FIRST_INFERENCE.md) and [historical Phase 0 evidence](docs/phases/PHASE_0.md).
 
