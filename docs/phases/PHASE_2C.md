@@ -1,5 +1,7 @@
 # Phase 2C: process ownership, lifecycle and containment
 
+**Current outcome:** Phase 2C.1 is owner-accepted and [Phase 2C.2](#phase-2c2-production-lifecycle-foundation) is implemented and sufficiently verified for owner review. Phase 2C is complete within its approved scope; Phase 2D and the full inference adapter remain unstarted. Earlier feasibility observations and then-future implementation requirements below are preserved as the Phase 2C.1 checkpoint.
+
 ## Phase 2C.1 outcome
 
 Windows ownership/containment feasibility is complete and ready for owner review. [ROADMAP.md](../../ROADMAP.md) owns status; the remainder of Phase 2C and Phase 2D are not implemented. Existing pending Phase 2B documentation was preserved, and the owner has accepted Phase 2B. No inference runtime was launched or provisioned for this work.
@@ -67,3 +69,88 @@ Raw text evidence is retained beneath ignored `results/phase2c1-validation/`, in
 Reviewed for this evaluation: Microsoft's [Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) documents descendant association and last-handle lifetime control; [UpdateProcThreadAttribute](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute) documents the job-list creation attribute (Windows 10 and later). These support the selected API path, not universal deployment compatibility.
 
 Resource semantics: [basic limits](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information), [extended commit limits](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information) and [CPU rate control](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_cpu_rate_control_information). Actual measured observations and unverified enforcement cases are distinguished above; no external example replaces local evidence.
+
+## Phase 2C.2: production lifecycle foundation
+
+Implemented against `854a270`, using the owner-accepted 2C.1 mechanism rather than reevaluating it. Two production projects are introduced: Application for [narrow contracts](../../src/LocalLLMLab.Application/Processes/ProcessContracts.cs), and Infrastructure for [Windows lifecycle ownership](../../src/LocalLLMLab.Infrastructure/Processes/WindowsProcessLauncher.cs) and [native interop](../../src/LocalLLMLab.Infrastructure/Processes/WindowsNative.cs). Core/Desktop and inference-specific services are not scaffolded. This is the authorised minimal prerequisite structure, not completion of Phase 3 inference integration.
+
+### API, identity and lifetime semantics
+
+`IProcessLauncher.StartAsync` accepts an explicit local executable, expected SHA-256, structured arguments, existing working directory, complete child environment and optional resource controls. Mutable input collections are snapshotted. Local paths reject reparse ancestors, alternate streams and network/device paths; Windows argument quoting preserves empty strings, quotes, backslashes, newlines and Unicode without a shell. Environment inheritance is replaced, with explicit SystemRoot required. Dependency trust and runtime-specific argument/model validation remain the caller's responsibility.
+
+The executable's SHA-256 is verified against the caller's trusted artifact identity while a read-only stream denies file write/delete/replacement. That stream remains owned until disposal. Hash agreement is not publisher authenticity or safety. Existing controlled-directory assumptions still matter: ancestor replacement races and untrusted same-user mutation are not a hardened filesystem sandbox.
+
+Infrastructure creates an unnamed, non-inheritable kill-on-close job, applies/queries requested limits, and attaches it through the startup job-list attribute during suspended creation. Membership is checked before resume. All native handles use SafeHandle, a .NET wrapper that releases an owned Windows handle exactly once; partial initialization has bounded job cleanup and deterministic release. Failed identity/configuration/creation/assignment/resume or pre-resume cancellation never returns an uncontained running process. There is no uncontained fallback.
+
+`IOwnedProcess` exposes its native-created ID, root exit observation, bounded shutdown and asynchronous disposal. Root exit observation holds a separate native reference until the root exits, preventing concurrent disposal from closing its handle underneath a waiter. Shutdown observes the **whole job**, including descendants/helpers, rather than assuming root exit means quiescence.
+
+- Cancelling `WaitForExitAsync` cancels observation only; the owner must still dispose/shut down.
+- The caller may first send a validated runtime-specific graceful-stop signal. Shutdown itself only waits a finite grace period; it does not invent a protocol, send arbitrary signals or target windows/process names.
+- If the job remains active, shutdown terminates that exact job and waits a bounded interval for quiescence. Shutdown cancellation expedites this forced cleanup, then reports cancellation; it cannot abandon the owned tree.
+- Concurrent shutdown/disposal shares one termination task. Disposal expedites a pending grace period, closes job/process/executable resources and reports cleanup failures. Default disposal cleanup waits at most five seconds for job termination; configurable supervisory timeouts are distinct from OS resource budgets.
+- Failures expose sanitised operation stage/native error code; a secondary cleanup failure can retain the preceding stage. Arguments, environment, paths, raw child output and inner exception content are not ordinary lifecycle diagnostic messages. Native CloseHandle failure is reported if observed; deliberately invalidating owned handles or inducing OS close failures was not necessary to verify normal release.
+
+The foundation deliberately does not redirect/capture native stdout/stderr or implement a llama-server HTTP adapter. Native execution inherits no handles; restricted pipe inheritance, if needed, belongs to later adapter work. It does not automatically kill a process merely because an exit waiter times out; shutdown/disposal is the explicit ownership boundary. Caller startup timeouts use cancellation tokens. Windows native calls remain synchronous OS operations, not a promise of real-time cancellation of a compromised/hung kernel.
+
+Example caller pattern, using an already trusted digest and private arguments/environment:
+
+```csharp
+await using IOwnedProcess child = await launcher.StartAsync(
+    new(executablePath, recordedSha256, arguments, workingDirectory, explicitEnvironment),
+    startupCancellation);
+// Use the owned service; any generation request must include a finite positive output limit.
+await child.ShutdownAsync(new(TimeSpan.Zero, TimeSpan.FromSeconds(5)), shutdownCancellation);
+```
+
+### Focused changed-boundary verification
+
+The package-free [LifecycleChecks runner](../../tests/LocalLLMLab.LifecycleChecks/Program.cs) references the real production projects and links the existing Phase 2C.1 synthetic worker source. No old regression suite or Phase 2B capability matrix was repeated. Installed SDK `10.0.400` built all three projects for .NET 10, with no package source/dependency installation. The initial sandbox denied compiler DLL output; the authorised host build/checks ran as an ordinary non-administrator user. Final build: **0 warnings, 0 errors**.
+
+| Boundary | Automated result |
+|---|---|
+| Verified startup and data handling | Actual contained child preserved representative structured arguments, observed the requested working directory and explicit environment, and did not inherit a private parent sentinel |
+| Identity/create/configuration rejection | Wrong digest, invalid resource values and a hashed non-executable fixture rejected before returning a process; actual native create/invalid-job failures were classified without leaking input |
+| Assignment, partial initialization and resume | Internal test-only fault points exercised invalid job assignment and post-create/pre-resume/resume-error cleanup. Held process witnesses exited; no worker execution marker was written. Resume failure was injected, not an artificially corrupted live OS handle |
+| Cancellation | Cancellation after suspended creation prevented execution; exit-wait cancellation retained ownership; cancelled shutdown still terminated the owned job |
+| Normal/forced tree shutdown | Cooperative synthetic root/leaf shutdown returned naturally without force; forced shutdown reaped descendants. Unrelated sentinel remained alive throughout the job operations |
+| Concurrent shutdown/disposal | Multiple disposal calls expedited a pending grace period, shared shutdown and left no live descendant or use-after-close failure |
+| Unexpected owner death | Actual production-created job reaped root/leaf after exact owner termination; owner death before resume also reaped the suspended child without user-code execution |
+| Configured resources | Production resource setup/readback succeeded with fixture-only process-count, CPU and commit controls; extra worker admission was rejected. No CPU/memory exhaustion or model-load limit test |
+| Resource release | Disposable executable copy denied writing while owned, then could be renamed and exclusively opened after disposal. Warmed verification-process handle count was 292 before/after another full contained lifecycle, without forced GC |
+
+The initial cold release sample grew from 232 to 292 process handles as framework/crypto/thread-pool resources loaded; it was not labelled a native leak or proof of release. A separate warmed observation isolated per-lifecycle retention and stayed at 292. Only the unfinished release check and added working-directory assertion were subsequently rerun; prior successful lifecycle/runtime evidence was reused. The final build also covers an additive preceding-stage diagnostic field, without changing the native lifecycle mechanism.
+
+### Pinned loaded-runtime smoke
+
+The new component launched the verified b12858 server (executable digest from accepted Phase 2B evidence) with the existing local starter GGUF, explicit 127.0.0.1, CPU-only execution, one slot, context 1024, two CPU threads, native offline mode and the previously validated conservative flags. Artifact provisioning and old capability requests were not repeated. A fresh random key was supplied through a current-user-restricted temporary key file, never a command-line key or inherited environment value.
+
+The owned runtime reached readiness and authenticated GET /props returned the configured single slot. A listener sample showed only IPv4 loopback for its dedicated port. This combines exact native process/job ownership and a private authenticated operation; health alone was not used to establish service identity. Recorded smoke PID `13664`, port `65102` on 2026-12-16. No generation, probability, timing or streaming benchmark was repeated.
+
+No graceful runtime shutdown protocol was assumed or established. After a 100 ms exit-observation grace period, the approved forced-job fallback terminated the server within its five-second bound; the listener disappeared. The session file was removed in finally, including on disposal failure paths. This demonstrates loaded-runtime compatibility and bounded fallback, not graceful model-state preservation or Phase 2D endpoint acceptance.
+
+### Resource scope and remaining limits
+
+Resource controls have no production defaults beyond mandatory job containment. Optional active-process/commit values must be positive, a requested per-process commit limit may not exceed a simultaneously requested job limit, and CPU hard-cap rates must be 1–10000 hundredths of a percent. Explicitly requested unsupported/failed controls reject launch rather than silently running without them. Fixture budgets are not product recommendations.
+
+Runtime settings, supervisory grace/cancellation/deadlines and optional OS controls remain distinct. Startup --predict 16 is still not a global output ceiling; future inference requests must validate and supply their own finite bounds. Production model budgets, queue admission/backpressure, loaded-model CPU/memory enforcement, exhaustive native failure injection and graceful-runtime signalling remain deferred. Ordinary Windows job inheritance does not make this a file/network sandbox or protect against malicious administrators/same-user malware.
+
+### Reproduction, evidence and cleanup
+
+From an ordinary Windows x64 shell with a supported installed .NET 10 SDK and the already provisioned pinned artifacts:
+
+```powershell
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$env:DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE = 'true'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:DOTNET_CLI_HOME = Join-Path $PWD 'temp/dotnet-home'
+$env:NUGET_PACKAGES = Join-Path $PWD 'cache/nuget'
+dotnet restore tests/LocalLLMLab.LifecycleChecks/LocalLLMLab.LifecycleChecks.csproj --configfile tests/LocalLLMLab.LifecycleChecks/NuGet.Config -p:NuGetAudit=false
+dotnet build tests/LocalLLMLab.LifecycleChecks/LocalLLMLab.LifecycleChecks.csproj --no-restore
+& .\tests\LocalLLMLab.LifecycleChecks\bin\Debug\net10.0-windows\LocalLLMLab.LifecycleChecks.exe $PWD.Path
+```
+
+The verification runner has no NuGet packages; the explicit source-clearing config is scoped to it and does not establish policy for future dependencies. `--release-only` and `--arguments-only` allow focused follow-up checks. Missing SDK/reference packs/artifacts fail rather than authorising downloads. This is a future reproduction procedure, not a request to rerun completed evidence.
+
+Ignored `results/phase2c2-validation/` holds timestamped pass records and retained non-sensitive synthetic observations. The primary pass record is `results-20261216T043726420.txt`; the warmed release record is `results-20261216T044024302.txt`. No raw credentials or acquired binaries are tracked. Test-created staging/copies are removed after retaining evidence; compiled bin/obj outputs remain ignored build outputs. All observed owned processes/descendants and the unrelated test sentinel exited, job quiescence was checked, and no smoke listener or session key remained. No firewall, execution policy, runtime version, dependency installation or persistent service change occurred.
+
+Phase 2C exit is satisfied for the approved lifecycle foundation: reusable production ownership is implemented, changed failure/resource boundaries are verified, the pinned loaded runtime works under containment, shutdown/cleanup is bounded and material limits are explicit. Stop for owner review. The full inference adapter and Phase 2D endpoint/connectivity integration are not started.

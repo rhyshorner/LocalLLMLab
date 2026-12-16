@@ -1,6 +1,6 @@
 # Architecture
 
-Approved direction, not implemented application infrastructure. [ADR-012](adr/ADR-012.md) records the hybrid inference and layered modular monolith decision. [Phase 1](phases/PHASE_1.md) remains the evidence for the existing CLI scripts, pinned artifacts and observed execution; none of that evidence validates llama-server.
+Approved architecture with a minimal implemented process foundation. [ADR-012](adr/ADR-012.md) records the hybrid inference and layered modular monolith decision. [Phase 1](phases/PHASE_1.md) owns the CLI/provisioning evidence; [Phase 2B](phases/PHASE_2B.md) owns pinned-server capability observations, and [Phase 2C.2](phases/PHASE_2C.md#phase-2c2-production-lifecycle-foundation) records the production lifecycle component and contained-runtime smoke. These are not a complete inference adapter or desktop application.
 
 ## Application boundaries
 
@@ -12,6 +12,8 @@ Target C#/.NET 10 and Avalonia with four initial production projects:
 | LocalLLMLab.Application | Use cases, contracts, workflows and orchestration | Core |
 | LocalLLMLab.Infrastructure | Native processes, llama.cpp integration, hardware detection, downloads, filesystem and persistence implementations | Application and Core |
 | LocalLLMLab.Desktop | Avalonia views, view models, navigation and composition root (where implementations are connected) | Application/Core; Infrastructure for composition |
+
+The authorised Phase 2C.2 minimum currently implements only Application process contracts and Infrastructure Windows lifecycle/interop, plus a package-free verification executable. No empty Core/Desktop projects are introduced; they remain the approved future structure. Application has no Windows interop; Infrastructure implements IProcessLauncher/IOwnedProcess with verified executable selection, explicit child inputs, atomic job assignment and deterministic lifetime. Phase 3 still owns the actual inference contracts/adapter and solution growth.
 
 Use MVVM (Model-View-ViewModel, separating views from presentation state), conventional .NET dependency injection and logging. Application defines contracts that Infrastructure implements; application logic must not depend on those implementations. The UI uses typed application operations rather than native arguments or raw HTTP endpoints.
 

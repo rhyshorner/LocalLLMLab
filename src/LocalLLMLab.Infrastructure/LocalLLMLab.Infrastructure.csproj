@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LocalLLMLab.Application/LocalLLMLab.Application.csproj" />
+    <InternalsVisibleTo Include="LocalLLMLab.LifecycleChecks" />
+  </ItemGroup>
+</Project>
