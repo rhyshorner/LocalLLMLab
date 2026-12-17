@@ -153,6 +153,21 @@ internal static class WindowsNative
     internal static void Terminate(KernelHandle job) => Check(TerminateJobObject(job, 1), "terminate-job");
     internal static uint Active(KernelHandle job) => Query<Accounting>(job, 1).Active;
 
+    internal static bool IsRunning(KernelHandle process)
+    {
+        bool referenced = false;
+        try
+        {
+            process.DangerousAddRef(ref referenced);
+            uint state = WaitForSingleObject(process.DangerousGetHandle(), 0);
+            if (state == 258) return true;
+            if (state == 0) return false;
+            throw new ProcessLifecycleException("observe-identity", Marshal.GetLastWin32Error());
+        }
+        catch (ObjectDisposedException) { return false; }
+        finally { if (referenced) process.DangerousRelease(); }
+    }
+
     // The wait owns an additional native reference until exit. Disposing the public component
     // cannot close a process handle underneath an outstanding exit observer.
     internal static async Task<int> ObserveExitAsync(KernelHandle process)

@@ -8,5 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="../LocalLLMLab.Application/LocalLLMLab.Application.csproj" />
     <InternalsVisibleTo Include="LocalLLMLab.LifecycleChecks" />
+    <InternalsVisibleTo Include="LocalLLMLab.EndpointChecks" />
   </ItemGroup>
 </Project>

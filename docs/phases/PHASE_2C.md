@@ -1,6 +1,6 @@
 # Phase 2C: process ownership, lifecycle and containment
 
-**Current outcome:** Phase 2C.1 is owner-accepted and [Phase 2C.2](#phase-2c2-production-lifecycle-foundation) is implemented and sufficiently verified for owner review. Phase 2C is complete within its approved scope; Phase 2D and the full inference adapter remain unstarted. Earlier feasibility observations and then-future implementation requirements below are preserved as the Phase 2C.1 checkpoint.
+**Phase 2C outcome:** the owner accepted Phase 2C.1 and the implemented [Phase 2C.2](#phase-2c2-production-lifecycle-foundation). Phase 2C is complete within its approved scope. Subsequent endpoint/connectivity work is recorded separately in [Phase 2D](PHASE_2D.md); references below to then-future work describe these historical checkpoints. Earlier observations and implementation requirements are preserved.
 
 ## Phase 2C.1 outcome
 

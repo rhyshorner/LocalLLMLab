@@ -1,6 +1,6 @@
 # Roadmap
 
-This document alone owns phase status and sequencing. The owner-approved education-first product and architectural realignment is documented at `241a268`. Phases 2A/2B and 2C.1 are owner-accepted; authorised Phase 2C.2 lifecycle foundation is implemented and verified, completing Phase 2C for owner review. Phase 2D, full inference integration and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
+This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phases 2A/2B/2C are owner-accepted; authorised Phase 2D is implemented and verified, satisfying the overall Phase 2 foundation exit for owner review. Full inference integration and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
 
 The former Isolation / Integration / Benchmarking / User Interface / Local Knowledge / Deployment / Publication sequence for Phases 2–8 is superseded below. In particular, full RAG implementation is deferred and Phase 6 now delivers educational laboratories. Preserve completed engineering and historical evidence rather than reopening Phase 1.
 
@@ -8,7 +8,7 @@ The former Isolation / Integration / Benchmarking / User Interface / Local Knowl
 |---|---|---|
 | 0 | Engineering Foundation | Complete under approved criteria |
 | 1 | Local Inference Foundation | Complete: 1A/1B accepted, owner-verified inference and 292 successful assertions |
-| 2 | Security and Execution Isolation | In progress: 2A/2B accepted; 2C implemented/verified, ready for review; 2D not started |
+| 2 | Security and Execution Isolation | Complete: safe owned launch, protected local access and termination demonstrated; ready for owner review |
 | 3 | Inference Integration | Not started |
 | 4 | Model and Hardware Intelligence | Not started |
 | 5 | Desktop Workbench and Onboarding | Not started |
@@ -32,10 +32,10 @@ Phase 1A, Phase 1B and overall Phase 1 are complete under approved criteria. Do 
 |---|---|---|
 | 2A | Threat model, trust boundaries and security requirements | Complete and accepted by owner |
 | 2B | Pinned llama-server capability and security feasibility checks | Complete and accepted by owner |
-| 2C | Process ownership, lifecycle and containment | Complete: 2C.1 accepted; 2C.2 production foundation and loaded-runtime fallback verified, ready for owner review |
-| 2D | Local endpoint security and connectivity verification | Not started |
+| 2C | Process ownership, lifecycle and containment | Complete and accepted by owner |
+| 2D | Local endpoint security and connectivity verification | Complete: endpoint/connectivity foundation, targeted checks and contained-runtime smoke passed; ready for owner review |
 
-Exit: demonstrate safe launch, protected local access and termination of an owned inference process. This overall Phase 2 exit is not yet met. Distinguish application connectivity policy from OS-enforced isolation. Authentication requirements must not be silently weakened if the runtime cannot satisfy them. [SECURITY.md](SECURITY.md) owns the assessed threat model and requirements; [PHASE_2A.md](docs/phases/PHASE_2A.md) retains the bounded task specification.
+Exit: demonstrate safe launch, protected local access and termination of an owned inference process. This foundation exit is now satisfied by the combined 2B/2C/2D evidence. Distinguish application connectivity policy from OS-enforced isolation; the latter is not established. Authentication requirements remain intact under the owner-approved readiness exception. [SECURITY.md](SECURITY.md) owns requirements; [PHASE_2A.md](docs/phases/PHASE_2A.md) retains the original specification.
 
 Phase 2A completion: SECURITY.md identifies assets, actors, entry points, trust boundaries, prioritised threats, mitigations and residual risks; S01–S12 map requirements to observable future positive/negative checks and phase allocations. The feasibility handoff prepares authentication, process ownership and resource-limit questions for 2B/2C. Local documentation links/anchors, mapping coverage, whitespace and documentation-only scope are checked. No runtime/security validation is claimed, no new ADR is needed, and Phase 0/1 evidence remains unchanged.
 
@@ -48,6 +48,8 @@ Final Phase 2B exit: the owner refined the readiness exception to individually a
 Phase 2C.1 exit: [synthetic evidence](docs/phases/PHASE_2C.md) supports unnamed kill-on-close Job Objects with suspended startup job-list assignment, exact handle ownership, normal/forced and owner-death descendant cleanup, unrelated-process preservation and fail-closed invalid assignment. Resource API readback and extra-worker rejection are measured without exhausting resources; no production thresholds or loaded-model enforcement guarantees are selected. Windows console-helper accounting is explicitly disclosed. The validation harness and evidence are reviewable, all observed validation processes exited, and generated compilation staging was cleaned up. No inference runtime or prior regression suite was executed. Remaining Phase 2C lifecycle implementation and all Phase 2D integration require separate authorisation.
 
 Phase 2C.2 exit: the authorised [production foundation](docs/phases/PHASE_2C.md#phase-2c2-production-lifecycle-foundation) adds only Application process contracts, Infrastructure Windows lifecycle/interop and a package-free verification runner. Build and changed-boundary tests pass, including safe partial starts, cancellation, concurrent disposal, resource controls, unrelated preservation and unexpected owner death. The verified pinned server loads inside the job, authenticates on IPv4 loopback and exits through bounded forced-job fallback; no graceful protocol is assumed. Executable/file locks release and a warmed handle-count observation shows no per-lifecycle retention. Phase 2C is complete; Phase 2D and the complete inference adapter remain unstarted. The preceding 2C.1 paragraph is its historical checkpoint, not current implementation status.
+
+Phase 2D exit: [endpoint/connectivity evidence](docs/phases/PHASE_2D.md) demonstrates explicit IPv4 startup, exact live listener and established-connection ownership before HTTP credentials, current-user-restricted key creation/cleanup, bounded authenticated requests/readiness, redirect/proxy rejection and safe occupied-port/race failure. Application offline controls block unauthorised requests, revoke approvals and cancel integrated transfers without auto-resume. The accepted lifecycle and new endpoint components work together with the pinned runtime; targeted checks/build pass and no unrelated listener was contacted or terminated. Earlier 2C checkpoint references to unstarted Phase 2D are historical. Overall Phase 2 is complete within its approved foundation scope; workflow integration, exhaustive security acceptance and disconnected operation remain later work.
 
 ## Phase 3: Inference Integration
 
@@ -134,7 +136,7 @@ Phase 3 Developer Preview; Phase 5 Early Alpha; Phase 6 Educational Alpha; Phase
 
 ## Next authorised task boundary
 
-Stop for owner review of completed Phase 2C lifecycle foundation and its limitations. Full inference integration, restricted I/O capture, runtime-specific graceful signalling, model resource budgets, Phase 2D endpoint/connectivity integration and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions and validation boundaries. Phase 8 independent disconnected acceptance remains mandatory and unverified.
+Stop for owner review of completed Phase 2D and overall Phase 2 foundations. Phase 3 inference integration, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
 
 <!-- Historical anchor compatibility for retained Phase 0/1 records. -->
 <a id="phase-1-local-inference"></a>

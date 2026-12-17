@@ -127,7 +127,7 @@ public sealed class WindowsProcessLauncher : IProcessLauncher
             throw new ArgumentException("Invalid OS resource-control settings.", nameof(limits));
     }
 
-    private static string ValidatePath(string path, bool directory)
+    internal static string ValidatePath(string path, bool directory)
     {
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal) || path.Contains('\0') || path.IndexOf(':', 2) >= 0)
             throw new ArgumentException("An explicit local absolute path is required.");
@@ -184,6 +184,7 @@ internal sealed class WindowsOwnedProcess : IOwnedProcess
     private bool _sourceDisposed;
     public int Id { get; }
     public ProcessResourceLimits Resources { get; }
+    internal bool IsRunning => WindowsNative.IsRunning(_process);
 
     internal WindowsOwnedProcess(int id, KernelHandle job, KernelHandle process, FileStream executable, ProcessResourceLimits resources, TimeSpan cleanupTimeout)
     {
