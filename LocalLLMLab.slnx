@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LocalLLMLab.Application/LocalLLMLab.Application.csproj" />
+    <Project Path="src/LocalLLMLab.Core/LocalLLMLab.Core.csproj" />
+    <Project Path="src/LocalLLMLab.Infrastructure/LocalLLMLab.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LocalLLMLab.EndpointChecks/LocalLLMLab.EndpointChecks.csproj" />
+    <Project Path="tests/LocalLLMLab.InferenceChecks/LocalLLMLab.InferenceChecks.csproj" />
+    <Project Path="tests/LocalLLMLab.LifecycleChecks/LocalLLMLab.LifecycleChecks.csproj" />
+  </Folder>
+</Solution>

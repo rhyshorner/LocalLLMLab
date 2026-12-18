@@ -1,6 +1,6 @@
 # Roadmap
 
-This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phases 2A/2B/2C are owner-accepted; authorised Phase 2D is implemented and verified, satisfying the overall Phase 2 foundation exit for owner review. Full inference integration and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
+This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phase 2 is owner-accepted. Authorised Phase 3A establishes the solution and typed inference contracts; later inference integration and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
 
 The former Isolation / Integration / Benchmarking / User Interface / Local Knowledge / Deployment / Publication sequence for Phases 2–8 is superseded below. In particular, full RAG implementation is deferred and Phase 6 now delivers educational laboratories. Preserve completed engineering and historical evidence rather than reopening Phase 1.
 
@@ -8,8 +8,8 @@ The former Isolation / Integration / Benchmarking / User Interface / Local Knowl
 |---|---|---|
 | 0 | Engineering Foundation | Complete under approved criteria |
 | 1 | Local Inference Foundation | Complete: 1A/1B accepted, owner-verified inference and 292 successful assertions |
-| 2 | Security and Execution Isolation | Complete: safe owned launch, protected local access and termination demonstrated; ready for owner review |
-| 3 | Inference Integration | Not started |
+| 2 | Security and Execution Isolation | Complete and owner-accepted: safe owned launch, protected local access and termination demonstrated |
+| 3 | Inference Integration | In progress: 3A implemented and verified; 3B–3E not started |
 | 4 | Model and Hardware Intelligence | Not started |
 | 5 | Desktop Workbench and Onboarding | Not started |
 | 6 | Educational Laboratories | Not started |
@@ -33,7 +33,7 @@ Phase 1A, Phase 1B and overall Phase 1 are complete under approved criteria. Do 
 | 2A | Threat model, trust boundaries and security requirements | Complete and accepted by owner |
 | 2B | Pinned llama-server capability and security feasibility checks | Complete and accepted by owner |
 | 2C | Process ownership, lifecycle and containment | Complete and accepted by owner |
-| 2D | Local endpoint security and connectivity verification | Complete: endpoint/connectivity foundation, targeted checks and contained-runtime smoke passed; ready for owner review |
+| 2D | Local endpoint security and connectivity verification | Complete and owner-accepted: endpoint/connectivity foundation, targeted checks and contained-runtime smoke passed |
 
 Exit: demonstrate safe launch, protected local access and termination of an owned inference process. This foundation exit is now satisfied by the combined 2B/2C/2D evidence. Distinguish application connectivity policy from OS-enforced isolation; the latter is not established. Authentication requirements remain intact under the owner-approved readiness exception. [SECURITY.md](SECURITY.md) owns requirements; [PHASE_2A.md](docs/phases/PHASE_2A.md) retains the original specification.
 
@@ -55,7 +55,7 @@ Phase 2D exit: [endpoint/connectivity evidence](docs/phases/PHASE_2D.md) demonst
 
 | Slice | Scope |
 |---|---|
-| 3A | .NET solution and application contracts |
+| 3A | .NET solution and application contracts — implemented and verified; see [evidence](docs/phases/PHASE_3A.md) |
 | 3B | Managed llama-server adapter and model lifecycle |
 | 3C | Streaming generation and cancellation |
 | 3D | Tokenisation, chat templates, timings and supported inspection |
@@ -136,7 +136,7 @@ Phase 3 Developer Preview; Phase 5 Early Alpha; Phase 6 Educational Alpha; Phase
 
 ## Next authorised task boundary
 
-Stop for owner review of completed Phase 2D and overall Phase 2 foundations. Phase 3 inference integration, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
+Phase 2 is accepted and Phase 3A solution/contracts are implemented and verified. Stop at the Phase 3A boundary. Phase 3B adapter/lifecycle, later streaming/inspection/records, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
 
 <!-- Historical anchor compatibility for retained Phase 0/1 records. -->
 <a id="phase-1-local-inference"></a>
