@@ -1,0 +1,49 @@
+# Phase 3B: managed llama-server inference adapter
+
+Implemented and verified on 2026-12-18 after owner acceptance of Phase 3A. [ROADMAP.md](../../ROADMAP.md) owns status and sequencing; [ARCHITECTURE.md](../ARCHITECTURE.md) owns the adapter boundaries. This slice delivers non-streaming typed local inference, with no desktop requirement.
+
+## Implementation and decisions
+
+- `LlamaServerRuntime` implements `IInferenceRuntime`; its public constructor takes an existing local working root. Load takes the existing explicit runtime/model identities and CPU/context configuration. It validates timer-compatible deadlines, rejects non-local drive types, reparse paths, Win32 path aliases and unsupported artifact names, and verifies SHA-256 at use time. Executable/model streams deny write/delete through owned-session cleanup. GGUF magic is checked; conventional split-file models are rejected. Existing filesystem validation and executable launch verification are reused, not replaced.
+- Launch arguments are allowlisted: explicit local model, offline, device none, zero GPU layers, requested context/threads/batch threads, one slot, no context shift, no automatic fit, no web UI and no warmup. Batch/ubatch sizes are fixed at 128 as execution granularity, not host resource budgets. The environment replaces inheritance; working/cache locations are session-specific. Host/port/key arguments remain exclusively owned by the Phase 2 endpoint component.
+- The assessed `b12858-bf062c601` protocol is required. Protected startup is followed by authenticated checks of selected model path, requested context, one slot, supported template content/system roles and required samplers. Internal template/tokenisation probes establish those capabilities; other optional capabilities remain unverified. Requested configuration, validated effective settings and runtime-observed context remain separate. CPU thread values are validated launch settings: runtime metadata does not report thread counts or establish measured CPU utilisation.
+- Exact admission applies the selected runtime template to system/user/assistant messages with an assistant generation prefix. Tokenisation uses `add_special=true` and `parse_special=true`. The resulting integer token array is both counted and submitted as the completion prompt, avoiding a second chat-template or string-tokenisation pass. Admission requires `prompt tokens + reserved output tokens <= effective context`. Conversations are never silently shortened. Returned `tokens_evaluated` must equal the admitted count and `truncated` must be false.
+- Each completion has positive `n_predict`, explicit non-streaming mode, requested temperature/top-p/top-k/min-p/seed, an explicit sampler chain and disabled prompt caching. Runtime setting echoes and bounded output counts are validated before success. Supported stop reasons become typed end-of-sequence, stop-sequence or output-limit results. `GenerationResult` now also carries nullable runtime-observed prompt tokens. Normal formatting and fixed failure classifications exclude content, paths, credentials and raw server bodies.
+- A process-wide gate permits one adapter-owned model across runtime instances; session transitions permit one generation and reject busy calls. Preflight admission/settings rejection preserves readiness. Cancellation, timeout, transport failure, malformed replies or unexpected exit invalidate the session and perform owned shutdown/disposal. No inference retry, fallback, or assumption that HTTP cancellation stopped native inference is used. A fresh explicit load is required after invalidation. Uncertain cleanup retains the model gate and reports failure; disposal also signals cleanup failure with a fixed safe exception.
+- Phase 2 integration changes are narrow: an internal endpoint-to-owned-process bridge exposes exit observation and shutdown results to the adapter, and endpoint request draining is capped at five seconds independently of potentially long generation deadlines. Existing credential creation, authentication, exact listener/socket identity, fixed-origin HTTP, proxy/redirect denial and job containment remain in use. Concurrent stop/disposal share cleanup; cancellation of stop expedites the owned process termination path.
+
+## Focused verification
+
+Automated on Windows x64 using .NET SDK 10.0.400, the existing pinned CPU runtime and starter model. No artifact acquisition, runtime update, firewall or execution-policy change occurred.
+
+```powershell
+dotnet restore LocalLLMLab.slnx --configfile tests/LocalLLMLab.AdapterChecks/NuGet.Config
+dotnet build LocalLLMLab.slnx --no-restore
+dotnet run --project tests/LocalLLMLab.InferenceChecks --no-build --no-restore
+dotnet run --project tests/LocalLLMLab.AdapterChecks --no-build --no-restore -- . --runtime
+```
+
+Restore used cleared package/audit sources. Solution build passed with **zero warnings/errors**, including compilation of existing Phase 2 runners. The contract runner passed **118 assertions**, including the new prompt-count invariant. The adapter runner passed **123 assertions** with synthetic cases plus the bounded pinned-runtime integration below. Omitting `--runtime` runs fixtures only.
+
+Synthetic verification covers artifact identity/missing-artifact failures, read-pinning, launch/environment translation, confirmed context and mismatch rejection, exact token-array submission and admission at/above capacity, explicit bounds, sampling/seed translation and unsupported settings, timer-range/startup-deadline validation, typed private results, cross-instance model busy rejection, generation busy rejection, cancellation/deadline invalidation, idle/active runtime exit, malformed/truncated/excess-token/prompt-mismatch replies, concurrent stop/dispose, startup cleanup and fail-closed cleanup uncertainty. Fixtures substitute only protected process/transport behaviour; production filesystem validation, hashing, locking, translation and session orchestration still run. No exhaustive Phase 1/2 suites or benchmarks were repeated.
+
+Pinned integration identities reused from accepted evidence:
+
+| Artifact | Identity / SHA-256 |
+|---|---|
+| CPU llama-server | b12858, revision `bf062c60187c94a50aa292ed79fda3e1f0e03ab1`; executable `aee31eb6860c9a12a98b72f35a579001581db513c94db13f8b1e29cb91b12801` |
+| Starter GGUF | Qwen2.5-0.5B-Instruct Q4_K_M; `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db` |
+
+The final integration uses context 1024 and two inference/batch threads. Two normal requests report **21 prompt tokens** each and **4 / 8 output tokens** for respective limits of **4 / 8**, both terminating at the output limit. Stop reports **forced=true, exit code 1**: the accepted owned-job termination fallback, not a claimed graceful server protocol. Local typed generation succeeds while the application policy is offline.
+
+A second explicit load starts a bounded 128-token request, cancels after completion transport begins, and returns `Cancelled` with cleanup `Completed`; the session becomes faulted and rejects another generation. Actual native progress at the cancellation instant is not measured. For both sessions, exact recorded process exit, absence of the owned listener and removal of the session credential are checked. Model exclusive-open succeeds after normal cleanup, confirming release of its read pin. Final recursive inspection finds no credential files in the dedicated test workspace. Private native text is not written as evidence. Ignored fixture files may remain beneath `temp/adapter-*`; normal session directories are removed when empty.
+
+## Limitations and deferred functionality
+
+- This is the assessed Windows CPU/b12858 integration, not universal llama.cpp protocol or model compatibility. Unsupported builds/configurations fail locally. Dependencies beside the selected executable retain the accepted Phase 1/2 trust limitation: they are not individually rehashed here. Digest agreement is not provenance, authenticity or proof that native code/models are safe. Reparse checks do not defeat hostile concurrent ancestor replacement; no native sandbox is claimed.
+- Native sampling uses float precision. Values that overflow/underflow that representation are rejected; normal values are checked against runtime float echoes. Explicit seed `uint.MaxValue` is rejected because this runtime reserves it for random seeding; null deliberately requests random seeding. Invalid/unavailable template/tokenisation operations fail rather than estimate admission.
+- Timer deadlines must be positive and no greater than `int.MaxValue` milliseconds. The endpoint transport uses that supported ceiling while the linked request deadline bounds the whole generation operation. Native HTTP timeout is 2147483 seconds. Responses are capped at 4 MiB. Default forced cleanup uses a five-second termination wait, endpoint draining has a separate five-second cap, and active-operation drainage is also bounded. These are operational bounds, not production memory/CPU admission budgets.
+- No runtime-specific graceful shutdown or attempt to resume a cancelled session is implemented. Single-model ownership applies within the hosting application process, not unrelated separately launched applications. Only known empty session/cache directories are deleted; unexpected native-created data is preserved rather than recursively removed. A cleanup uncertainty deliberately blocks further adapter loads for the host process.
+- Streaming, public token/template/probability/timing inspection, persistence, desktop UI, catalogue management and hardware recommendations remain deferred. Application-managed offline execution does not establish OS-enforced network isolation or satisfy Phase 8 independent disconnection acceptance.
+
+No material blocker remains at the Phase 3B boundary.

@@ -6,6 +6,7 @@ using System.Text.Json;
 using LocalLLMLab.Application.Connectivity;
 using LocalLLMLab.Application.Processes;
 using LocalLLMLab.Infrastructure.Processes;
+using LocalLLMLab.Infrastructure.Inference;
 
 namespace LocalLLMLab.Infrastructure.Connectivity;
 
@@ -75,7 +76,7 @@ public sealed class WindowsLoopbackLauncher : IProtectedLocalProcessLauncher
     }
 }
 
-internal sealed class ProtectedLocalSession : IProtectedLocalSession
+internal sealed class ProtectedLocalSession : IManagedLocalSession
 {
     private readonly WindowsOwnedProcess _owned;
     private readonly EphemeralCredential _credential;
@@ -90,6 +91,18 @@ internal sealed class ProtectedLocalSession : IProtectedLocalSession
     public int ProcessId => _owned.Id;
     public int Port { get; }
     internal string CredentialFilePath => _credential.FilePath;
+
+    public Task<int> WaitForExitAsync(CancellationToken cancellationToken = default) => _owned.WaitForExitAsync(cancellationToken);
+
+    public async Task<ProcessShutdownResult> ShutdownAsync(ProcessShutdownOptions options, CancellationToken cancellationToken = default)
+    {
+        try { return await _owned.ShutdownAsync(options, cancellationToken).ConfigureAwait(false); }
+        catch (OperationCanceledException)
+        {
+            // Cancellation expedites owned cleanup; still obtain its actual result before releasing ownership.
+            return await _owned.ShutdownAsync(options, CancellationToken.None).ConfigureAwait(false);
+        }
+    }
 
     internal ProtectedLocalSession(WindowsOwnedProcess owned, EphemeralCredential credential, int port, TimeSpan timeout, int maximumBytes)
     {
@@ -257,7 +270,8 @@ internal sealed class ProtectedLocalSession : IProtectedLocalSession
         try { _lifetime.Cancel(); } catch { failure = new EndpointSecurityException("request-cancellation"); }
         try { _client.Dispose(); } catch { failure = new EndpointSecurityException("client-cleanup"); }
         lock (_gate) if (_active == 0) _drained.TrySetResult();
-        try { await _drained.Task.WaitAsync(_timeout).ConfigureAwait(false); }
+        // Generation may have a long request deadline; shutdown drain remains independently bounded.
+        try { await _drained.Task.WaitAsync(TimeSpan.FromMilliseconds(Math.Min(_timeout.TotalMilliseconds, 5000))).ConfigureAwait(false); }
         catch { failure = new EndpointSecurityException("request-drain"); }
         try { await _owned.DisposeAsync().ConfigureAwait(false); }
         catch { failure = new EndpointSecurityException("owned-process-cleanup"); }

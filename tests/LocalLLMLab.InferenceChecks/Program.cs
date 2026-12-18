@@ -76,6 +76,8 @@ Reject(() => new EffectiveLoadSettings(null!, cpu));
 Reject(() => new EffectiveLoadSettings(context, null!));
 var result = new GenerationResult(marker, GenerationTerminationReason.EndOfSequence, limit, 2);
 Check(result.Content == marker && result.ObservedOutputTokens == 2);
+Check(new GenerationResult(marker, GenerationTerminationReason.EndOfSequence, limit, 2, 10).ObservedPromptTokens == 10);
+Reject(() => new GenerationResult(marker, GenerationTerminationReason.EndOfSequence, limit, 2, -1));
 Check(new GenerationResult("", GenerationTerminationReason.OutputTokenLimit, limit).ObservedOutputTokens is null);
 Reject(() => new GenerationResult(marker, (GenerationTerminationReason)99, limit));
 Reject(() => new GenerationResult(marker, GenerationTerminationReason.EndOfSequence, limit, -1));
