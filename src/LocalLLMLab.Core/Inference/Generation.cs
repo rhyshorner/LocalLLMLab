@@ -52,7 +52,7 @@ public enum GenerationTerminationReason { EndOfSequence, StopSequence, OutputTok
 public sealed class GenerationResult
 {
     public GenerationResult(string content, GenerationTerminationReason terminationReason, OutputTokenLimit outputLimit,
-        int? observedOutputTokens = null, int? observedPromptTokens = null)
+        int? observedOutputTokens = null, int? observedPromptTokens = null, GenerationObservations? observations = null)
     {
         ArgumentNullException.ThrowIfNull(outputLimit);
         if (!Enum.IsDefined(terminationReason)) throw new ArgumentOutOfRangeException(nameof(terminationReason));
@@ -64,11 +64,13 @@ public sealed class GenerationResult
         OutputLimit = outputLimit;
         ObservedOutputTokens = observedOutputTokens;
         ObservedPromptTokens = observedPromptTokens;
+        Observations = observations;
     }
     public string Content { get; }
     public GenerationTerminationReason TerminationReason { get; }
     public OutputTokenLimit OutputLimit { get; }
     public int? ObservedOutputTokens { get; }
     public int? ObservedPromptTokens { get; }
+    public GenerationObservations? Observations { get; }
     public override string ToString() => $"Generation result ({TerminationReason}, private).";
 }

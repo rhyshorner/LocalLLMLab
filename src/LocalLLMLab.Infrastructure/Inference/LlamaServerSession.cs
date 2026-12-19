@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Diagnostics;
 using LocalLLMLab.Application.Connectivity;
 using LocalLLMLab.Application.Inference;
 using LocalLLMLab.Application.Processes;
@@ -23,6 +24,7 @@ internal sealed partial class LlamaServerSession : IInferenceSession
     private object? _pendingDelivery;
     private RuntimeSessionState _state = RuntimeSessionState.Ready;
     private bool _closed;
+    private string _selectedTemplate = "";
 
     internal LlamaServerSession(RuntimeIdentity runtime, ModelLoadConfiguration configuration, IManagedLocalSession endpoint,
         FileStream executable, FileStream model, string directory, Action release)
@@ -50,6 +52,7 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         Require(context == RequestedConfiguration.Context.Tokens, InferenceFailureCode.InvalidConfiguration);
         ObservedContext = new(context);
         Require(!string.IsNullOrWhiteSpace(root.GetProperty("chat_template").GetString()), InferenceFailureCode.UnsupportedCapability);
+        _selectedTemplate = root.GetProperty("chat_template").GetString()!;
         Require(root.GetProperty("chat_template_caps").GetProperty("supports_string_content").GetBoolean() &&
             root.GetProperty("chat_template_caps").GetProperty("supports_system_role").GetBoolean(), InferenceFailureCode.UnsupportedCapability);
         var availableSamplers = root.GetProperty("default_generation_settings").GetProperty("params").GetProperty("samplers")
@@ -86,33 +89,63 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         return JsonDocument.Parse(reply.Content);
     }
 
-    private async Task<int[]> PromptTokensAsync(IReadOnlyList<ConversationMessage> messages, CancellationToken token)
+    private async Task<int[]> PromptTokensAsync(IReadOnlyList<ConversationMessage> messages, CancellationToken token) =>
+        (await EncodePromptAsync(messages, token).ConfigureAwait(false)).Encoding.Tokens.ToArray();
+
+    private async Task<(string Prompt, TokenisationResult Encoding)> EncodePromptAsync(IReadOnlyList<ConversationMessage> messages, CancellationToken token)
     {
+        long bytes = 0;
+        if (messages.Count > InspectionLimits.MaximumMessages) throw new AdapterFault(InferenceFailureCode.InvalidConfiguration);
+        foreach (var message in messages)
+        {
+            InspectionLimits.ValidateText(message.Content);
+            bytes += System.Text.Encoding.UTF8.GetByteCount(message.Content);
+        }
+        if (bytes > InspectionLimits.MaximumTextUtf8Bytes) throw new AdapterFault(InferenceFailureCode.InvalidConfiguration);
         using var template = await GetAsync("/apply-template", new
         {
             messages = messages.Select(m => new { role = m.Role.ToString().ToLowerInvariant(), content = m.Content }),
             add_generation_prompt = true
         }, token).ConfigureAwait(false);
         string prompt = template.RootElement.GetProperty("prompt").GetString() ?? throw new AdapterFault(InferenceFailureCode.InvalidRuntimeResponse);
-        using var tokenised = await GetAsync("/tokenize", new { content = prompt, add_special = true, parse_special = true }, token).ConfigureAwait(false);
-        int[] tokens = tokenised.RootElement.GetProperty("tokens").EnumerateArray().Select(t => t.GetInt32()).ToArray();
-        Require(tokens.Length > 0 && tokens.All(t => t >= 0));
-        return tokens;
+        var encoding = await TokeniseCoreAsync(prompt, true, true, false, token).ConfigureAwait(false);
+        Require(encoding.Count > 0);
+        return (prompt, encoding);
     }
 
-    public async Task<InferenceOutcome<GenerationResult>> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken = default)
+    public Task<InferenceOutcome<GenerationResult>> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken = default) =>
+        GenerateCoreAsync(request, null, cancellationToken);
+
+    public Task<InferenceOutcome<GenerationResult>> GenerateInspectedAsync(GenerationRequest request, GenerationInspectionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options is null) return Task.FromResult(GenerationFailure(InferenceFailureCode.InvalidConfiguration, CleanupOutcome.NotRequired));
+        return GenerateCoreAsync(request, options, cancellationToken);
+    }
+
+    private async Task<InferenceOutcome<GenerationResult>> GenerateCoreAsync(GenerationRequest request, GenerationInspectionOptions? inspection, CancellationToken cancellationToken)
     {
         if (!TryBeginGeneration(cancellationToken, out var active, out var deadline, out var rejection))
             return GenerationFailure(rejection, CleanupOutcome.NotRequired);
         bool invalidate = false;
         InferenceOutcome<GenerationResult> outcome;
         using var deadlineScope = deadline;
+        long started = inspection is null ? 0 : Stopwatch.GetTimestamp();
         try
         {
+            ArgumentNullException.ThrowIfNull(request);
+            if (inspection?.CandidateCount > 0 && request.OutputLimit.Tokens > InspectionLimits.MaximumProbabilitySteps)
+                throw new AdapterFault(InferenceFailureCode.InvalidConfiguration);
             int[] tokens = await PrepareGenerationAsync(request, deadline).ConfigureAwait(false);
-            using var result = await GetAsync("/completion", CompletionBody(request, tokens, false), deadline.Token).ConfigureAwait(false);
+            using var result = await GetAsync("/completion", InspectedCompletionBody(request, tokens, inspection), deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
-            outcome = InferenceOutcome<GenerationResult>.Success(ValidateTerminal(result.RootElement, request, tokens.Length));
+            var generation = ValidateTerminal(result.RootElement, request, tokens.Length);
+            if (inspection is not null)
+            {
+                var observations = ReadObservations(result.RootElement, request, inspection, generation, Stopwatch.GetElapsedTime(started));
+                generation = new(generation.Content, generation.TerminationReason, generation.OutputLimit,
+                    generation.ObservedOutputTokens, generation.ObservedPromptTokens, observations);
+            }
+            outcome = InferenceOutcome<GenerationResult>.Success(generation);
         }
         catch (Exception error)
         {
@@ -125,14 +158,14 @@ internal sealed partial class LlamaServerSession : IInferenceSession
     }
 
     private bool TryBeginGeneration(CancellationToken cancellationToken, out TaskCompletionSource active,
-        out CancellationTokenSource deadline, out InferenceFailureCode rejection)
+        out CancellationTokenSource deadline, out InferenceFailureCode rejection, RuntimeSessionState operationState = RuntimeSessionState.Generating)
     {
         lock (_gate)
         {
-            rejection = _state == RuntimeSessionState.Generating ? InferenceFailureCode.SessionBusy : InferenceFailureCode.InvalidSessionState;
+            rejection = _state is RuntimeSessionState.Generating or RuntimeSessionState.Inspecting ? InferenceFailureCode.SessionBusy : InferenceFailureCode.InvalidSessionState;
             active = null!; deadline = null!;
             if (_state != RuntimeSessionState.Ready || _stop is not null) return false;
-            _state = RuntimeSessionState.Generating;
+            _state = operationState;
             _active = active = new(TaskCreationOptions.RunContinuationsAsynchronously);
             deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
             return true;

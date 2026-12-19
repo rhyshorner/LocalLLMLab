@@ -9,7 +9,7 @@ public enum InferenceFailureCode
     UnsupportedCapability, ContextCapacityExceeded, SessionBusy, InvalidSessionState,
     RuntimeExited, TransportFailure, InvalidRuntimeResponse, CleanupFailed
 }
-public enum InferenceOperation { Load, Generate, Stop }
+public enum InferenceOperation { Load, Generate, Stop, Inspect }
 public enum CleanupOutcome { NotRequired, Completed, Failed, Unverified }
 
 /// <summary>Only fixed classifications. Never attach raw exceptions, paths, credentials or server bodies.</summary>
@@ -42,7 +42,7 @@ public sealed class InferenceOutcome<T> where T : class
     public override string ToString() => Succeeded ? "Inference succeeded (private result)." : Failure!.ToString();
 }
 
-public enum RuntimeCapability { Streaming, Tokenisation, TemplateInspection, CandidateProbabilities, Timings }
+public enum RuntimeCapability { Streaming, Tokenisation, TemplateInspection, CandidateProbabilities, Timings, Detokenisation }
 public enum CapabilityAvailability { Unverified, Available, Unavailable }
 
 /// <summary>Session-specific runtime assessments; missing entries remain unverified.</summary>
@@ -69,7 +69,7 @@ public sealed class EffectiveLoadSettings(ContextCapacity context, CpuInferenceS
     public CpuInferenceSettings Cpu { get; } = cpu ?? throw new ArgumentNullException(nameof(cpu));
 }
 
-public enum RuntimeSessionState { Ready, Generating, Stopping, Stopped, Faulted }
+public enum RuntimeSessionState { Ready, Generating, Stopping, Stopped, Faulted, Inspecting }
 
 public interface IInferenceRuntime
 {
@@ -93,6 +93,11 @@ public interface IInferenceSession : IAsyncDisposable
     /// Translate the sole output limit to a finite per-request bound; --predict is no global ceiling.
     /// Enforce deadline/cancellation and report cleanup outcome; never return partial output as success.</summary>
     Task<InferenceOutcome<GenerationResult>> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken = default);
+    Task<InferenceOutcome<GenerationResult>> GenerateInspectedAsync(GenerationRequest request, GenerationInspectionOptions options, CancellationToken cancellationToken = default);
+    Task<InferenceOutcome<TokenisationResult>> TokeniseAsync(TokenisationRequest request, CancellationToken cancellationToken = default);
+    Task<InferenceOutcome<DetokenisationResult>> DetokeniseAsync(DetokenisationRequest request, CancellationToken cancellationToken = default);
+    Task<InferenceOutcome<TemplateInspection>> InspectTemplateAsync(TimeSpan timeout, CancellationToken cancellationToken = default);
+    Task<InferenceOutcome<PromptInspection>> InspectPromptAsync(GenerationRequest request, CancellationToken cancellationToken = default);
     /// <summary>Enumerate once with await foreach (or dispose the async enumerator explicitly).
     /// Text events are partial; success requires a Terminal event with a successful outcome.
     /// Early disposal cancels and awaits owned cleanup. Deadlines also apply while the consumer is paused.</summary>

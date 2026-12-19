@@ -8,6 +8,8 @@ namespace LocalLLMLab.AdapterChecks;
 internal sealed class Fixture : IProtectedLocalProcessLauncher, IManagedLocalSession
 {
     internal Func<LocalRequest, CancellationToken, IAsyncEnumerable<string>>? Streaming { get; set; }
+    internal Func<LocalRequest, CancellationToken, Task<LocalReply?>>? ReplyOverride { get; set; }
+    internal Func<LocalRequest, LocalReply, LocalReply>? CompletionTransform { get; set; }
     public IAsyncEnumerable<string> StreamAsync(LocalRequest request, CancellationToken cancellationToken = default) =>
         Streaming?.Invoke(request, cancellationToken) ?? throw new EndpointSecurityException("stream-unavailable");
     internal ProcessLaunchRequest? Launch;
@@ -32,6 +34,7 @@ internal sealed class Fixture : IProtectedLocalProcessLauncher, IManagedLocalSes
     public async Task<LocalReply> SendAsync(LocalRequest request, CancellationToken cancellationToken = default)
     {
         Requests.Add(request);
+        if (ReplyOverride is not null && await ReplyOverride(request, cancellationToken) is LocalReply overridden) return overridden;
         if (request.Path == "/props")
             return Reply(new
             {
@@ -57,7 +60,7 @@ internal sealed class Fixture : IProtectedLocalProcessLauncher, IManagedLocalSes
         if (Mode == "bad-json") return new(200, "PRIVATE_MARKER");
         using var body = JsonDocument.Parse(request.JsonBody!);
         var selected = body.RootElement;
-        return Reply(new
+        var completion = Reply(new
         {
             content = "PRIVATE_MARKER", stop = true, truncated = Mode == "truncated",
             tokens_predicted = Mode == "excess" ? 1000 : 2,
@@ -70,6 +73,7 @@ internal sealed class Fixture : IProtectedLocalProcessLauncher, IManagedLocalSes
                 seed = selected.GetProperty("seed").GetUInt32(), samplers = new[] { "top_k", "top_p", "min_p", "temperature" }
             }, stop_type = Mode == "bad-stop" ? "unknown" : "limit"
         });
+        return CompletionTransform?.Invoke(request, completion) ?? completion;
     }
     public Task<int> WaitForExitAsync(CancellationToken cancellationToken = default) => Exit.Task.WaitAsync(cancellationToken);
     public Task<ProcessShutdownResult> ShutdownAsync(ProcessShutdownOptions options, CancellationToken cancellationToken = default)

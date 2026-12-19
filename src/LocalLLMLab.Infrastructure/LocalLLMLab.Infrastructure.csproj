@@ -11,5 +11,6 @@
     <InternalsVisibleTo Include="LocalLLMLab.EndpointChecks" />
     <InternalsVisibleTo Include="LocalLLMLab.AdapterChecks" />
     <InternalsVisibleTo Include="LocalLLMLab.StreamingChecks" />
+    <InternalsVisibleTo Include="LocalLLMLab.InspectionChecks" />
   </ItemGroup>
 </Project>

@@ -87,12 +87,7 @@ internal sealed partial class LlamaServerSession
                 Require(result is not null); // EOF or [DONE] alone cannot prove successful generation.
                 outcome = InferenceOutcome<GenerationResult>.Success(result!);
                 completed = true;
-                Capabilities = new(new Dictionary<RuntimeCapability, CapabilityAvailability>
-                {
-                    [RuntimeCapability.Streaming] = CapabilityAvailability.Available,
-                    [RuntimeCapability.Tokenisation] = CapabilityAvailability.Available,
-                    [RuntimeCapability.TemplateInspection] = CapabilityAvailability.Available
-                });
+                SetCapability(RuntimeCapability.Streaming, CapabilityAvailability.Available);
             }
             catch (Exception error)
             {
