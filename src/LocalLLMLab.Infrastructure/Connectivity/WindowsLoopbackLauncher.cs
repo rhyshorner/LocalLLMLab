@@ -76,7 +76,7 @@ public sealed class WindowsLoopbackLauncher : IProtectedLocalProcessLauncher
     }
 }
 
-internal sealed class ProtectedLocalSession : IManagedLocalSession
+internal sealed partial class ProtectedLocalSession : IManagedLocalSession
 {
     private readonly WindowsOwnedProcess _owned;
     private readonly EphemeralCredential _credential;
@@ -162,16 +162,7 @@ internal sealed class ProtectedLocalSession : IManagedLocalSession
 
     public async Task<LocalReply> SendAsync(LocalRequest request, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        if (string.IsNullOrEmpty(request.Path) || !request.Path.StartsWith('/') || request.Path.StartsWith("//", StringComparison.Ordinal) ||
-            request.Path.Contains('\\') || request.Path.Contains('%') || request.Path.Any(char.IsControl) || request.Path.Contains('#') || !Enum.IsDefined(request.Method))
-            throw new EndpointSecurityException("unexpected-destination");
-        Uri address;
-        try { address = new Uri(new Uri($"http://127.0.0.1:{Port}/"), request.Path); }
-        catch { throw new EndpointSecurityException("unexpected-destination"); }
-        if (address.Scheme != "http" || address.Host != "127.0.0.1" || address.Port != Port || address.UserInfo.Length != 0)
-            throw new EndpointSecurityException("unexpected-destination");
-        ValidateGenerationBound(address.AbsolutePath, request);
+        Uri address = ValidateRequest(request);
         CancellationTokenSource cancellation;
         string key;
         lock (_gate)
@@ -183,15 +174,8 @@ internal sealed class ProtectedLocalSession : IManagedLocalSession
         using (cancellation)
         try
         {
-            if (!WindowsTcpOwnership.VerifyListener(_owned, Port)) throw new EndpointSecurityException("owned-listener-missing");
-            using var message = new HttpRequestMessage(request.Method == LocalRequestMethod.Get ? HttpMethod.Get : HttpMethod.Post, address);
-            message.Version = HttpVersion.Version11; message.VersionPolicy = HttpVersionPolicy.RequestVersionExact;
-            message.Headers.ConnectionClose = true;
-            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-            if (request.JsonBody is not null) message.Content = new StringContent(request.JsonBody, Encoding.UTF8, "application/json");
-            using var response = await _client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellation.Token).ConfigureAwait(false);
-            if ((int)response.StatusCode is >= 300 and < 400) throw new EndpointSecurityException("redirect-blocked");
-            if (response.Content.Headers.ContentLength > _maximumBytes) throw new EndpointSecurityException("response-too-large");
+            using var message = CreateMessage(request, address, key);
+            using var response = await OpenResponseAsync(message, cancellation.Token).ConfigureAwait(false);
             using var stream = await response.Content.ReadAsStreamAsync(cancellation.Token).ConfigureAwait(false);
             using var buffer = new MemoryStream();
             byte[] block = new byte[Math.Min(16384, _maximumBytes)];
@@ -205,23 +189,65 @@ internal sealed class ProtectedLocalSession : IManagedLocalSession
             if (text.Contains(key, StringComparison.Ordinal)) throw new EndpointSecurityException("credential-in-response");
             return new((int)response.StatusCode, text);
         }
-        catch (OperationCanceledException)
+        catch (Exception error) { throw Sanitise(error, cancellationToken, cancellation); }
+        finally { CompleteRequest(); }
+    }
+
+    private Uri ValidateRequest(LocalRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (string.IsNullOrEmpty(request.Path) || !request.Path.StartsWith('/') || request.Path.StartsWith("//", StringComparison.Ordinal) ||
+            request.Path.Contains('\\') || request.Path.Contains('%') || request.Path.Any(char.IsControl) || request.Path.Contains('#') || !Enum.IsDefined(request.Method))
+            throw new EndpointSecurityException("unexpected-destination");
+        Uri address;
+        try { address = new Uri(new Uri($"http://127.0.0.1:{Port}/"), request.Path); }
+        catch { throw new EndpointSecurityException("unexpected-destination"); }
+        if (address.Scheme != "http" || address.Host != "127.0.0.1" || address.Port != Port || address.UserInfo.Length != 0)
+            throw new EndpointSecurityException("unexpected-destination");
+        ValidateGenerationBound(address.AbsolutePath, request);
+        return address;
+    }
+
+    private static HttpRequestMessage CreateMessage(LocalRequest request, Uri address, string key)
+    {
+        var message = new HttpRequestMessage(request.Method == LocalRequestMethod.Get ? HttpMethod.Get : HttpMethod.Post, address);
+        message.Version = HttpVersion.Version11; message.VersionPolicy = HttpVersionPolicy.RequestVersionExact;
+        message.Headers.ConnectionClose = true;
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        if (request.JsonBody is not null) message.Content = new StringContent(request.JsonBody, Encoding.UTF8, "application/json");
+        return message;
+    }
+
+    private async Task<HttpResponseMessage> OpenResponseAsync(HttpRequestMessage message, CancellationToken token)
+    {
+        if (!WindowsTcpOwnership.VerifyListener(_owned, Port)) throw new EndpointSecurityException("owned-listener-missing");
+        var response = await _client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+        if ((int)response.StatusCode is >= 300 and < 400 || response.Content.Headers.ContentLength > _maximumBytes)
         {
-            if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException(cancellationToken);
-            throw new EndpointSecurityException(_lifetime.IsCancellationRequested ? "session-closed" : "request-timeout");
+            response.Dispose();
+            throw new EndpointSecurityException((int)response.StatusCode is >= 300 and < 400 ? "redirect-blocked" : "response-too-large");
         }
-        catch (EndpointSecurityException) { throw; }
-        catch (HttpRequestException error)
+        return response;
+    }
+
+    private Exception Sanitise(Exception error, CancellationToken caller, CancellationTokenSource cancellation)
+    {
+        if (error is OperationCanceledException)
+            return caller.IsCancellationRequested ? new OperationCanceledException(caller)
+                : new EndpointSecurityException(_lifetime.IsCancellationRequested ? "session-closed" : "request-timeout");
+        if (error is EndpointSecurityException) return error;
+        if (error is HttpRequestException http)
         {
-            for (Exception? cause = error.InnerException; cause is not null; cause = cause.InnerException)
-                if (cause is EndpointSecurityException security) throw new EndpointSecurityException(security.Stage);
-            throw new EndpointSecurityException("transport-" + error.HttpRequestError);
+            for (Exception? cause = http.InnerException; cause is not null; cause = cause.InnerException)
+                if (cause is EndpointSecurityException security) return new EndpointSecurityException(security.Stage);
+            return new EndpointSecurityException("transport-" + http.HttpRequestError);
         }
-        catch (Exception error) { throw new EndpointSecurityException("local-transport-" + error.GetType().Name); }
-        finally
-        {
-            lock (_gate) { _active--; if (_active == 0 && _dispose is not null) _drained.TrySetResult(); }
-        }
+        return new EndpointSecurityException(cancellation.IsCancellationRequested ? "request-timeout" : "local-transport-" + error.GetType().Name);
+    }
+
+    private void CompleteRequest()
+    {
+        lock (_gate) { _active--; if (_active == 0 && _dispose is not null) _drained.TrySetResult(); }
     }
 
     private static void ValidateGenerationBound(string path, LocalRequest request)

@@ -58,6 +58,23 @@ internal static class Fixture
             }
             string[] first = lines[0].Split(' '); string method = first[0]; string path = first[1].Split('?')[0];
             bool authenticated = lines.Any(line => line.Equals("Authorization: Bearer " + key, StringComparison.Ordinal));
+            if (authenticated && path == "/completion" && mode.StartsWith("stream-", StringComparison.Ordinal))
+            {
+                string type = mode == "stream-type" ? "application/json" : "text/event-stream";
+                await stream.WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: {type}\r\nConnection: close\r\n\r\n"), token);
+                string text = mode switch
+                {
+                    "stream-secret" => "data: " + key + "\n\n",
+                    "stream-truncated" => "data: {}\n",
+                    "stream-event-limit" => "data: " + new string('x', 65536) + "\n\n",
+                    "stream-total-limit" => string.Concat(Enumerable.Repeat(": comment\n\n", 100)),
+                    _ => "data: {\"content\":\"é😀\",\"stop\":false}\r\n\r\n"
+                };
+                // Deliberately split UTF-8 and SSE delimiters across individual writes.
+                foreach (byte value in Encoding.UTF8.GetBytes(text)) await stream.WriteAsync(new byte[] { value }, token);
+                if (mode == "stream-wait") await Task.Delay(TimeSpan.FromSeconds(10), token);
+                return;
+            }
             int status = 200; string body = "{\"protected\":true}"; string extra = "";
             if (path is "/health" or "/v1/health")
             {

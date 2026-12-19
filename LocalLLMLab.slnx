@@ -9,5 +9,6 @@
     <Project Path="tests/LocalLLMLab.EndpointChecks/LocalLLMLab.EndpointChecks.csproj" />
     <Project Path="tests/LocalLLMLab.InferenceChecks/LocalLLMLab.InferenceChecks.csproj" />
     <Project Path="tests/LocalLLMLab.LifecycleChecks/LocalLLMLab.LifecycleChecks.csproj" />
+    <Project Path="tests/LocalLLMLab.StreamingChecks/LocalLLMLab.StreamingChecks.csproj" />
   </Folder>
 </Solution>

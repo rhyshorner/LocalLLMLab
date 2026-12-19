@@ -170,6 +170,7 @@ internal static class Program
             return reply;
         }
         public Task<int> WaitForExitAsync(CancellationToken cancellationToken = default) => inner.WaitForExitAsync(cancellationToken);
+        public IAsyncEnumerable<string> StreamAsync(LocalRequest request, CancellationToken cancellationToken = default) => inner.StreamAsync(request, cancellationToken);
         public Task<ProcessShutdownResult> ShutdownAsync(ProcessShutdownOptions options, CancellationToken cancellationToken = default) => inner.ShutdownAsync(options, cancellationToken);
         public ValueTask DisposeAsync() => inner.DisposeAsync();
     }

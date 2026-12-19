@@ -232,7 +232,9 @@ internal static class Program
         {
             Check(!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator), "Ordinary user required.");
             Hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Environment.ProcessPath!)));
-            await VerifyLocal(); await VerifyFailures(); await VerifyConnectivity(); await VerifyRuntime(); NoKeys(Root);
+            await VerifyLocal();
+            if (!args.Contains("--local-only")) { await VerifyFailures(); await VerifyConnectivity(); await VerifyRuntime(); }
+            NoKeys(Root);
         }
         catch (Exception error)
         {

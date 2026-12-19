@@ -93,6 +93,10 @@ public interface IInferenceSession : IAsyncDisposable
     /// Translate the sole output limit to a finite per-request bound; --predict is no global ceiling.
     /// Enforce deadline/cancellation and report cleanup outcome; never return partial output as success.</summary>
     Task<InferenceOutcome<GenerationResult>> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken = default);
+    /// <summary>Enumerate once with await foreach (or dispose the async enumerator explicitly).
+    /// Text events are partial; success requires a Terminal event with a successful outcome.
+    /// Early disposal cancels and awaits owned cleanup. Deadlines also apply while the consumer is paused.</summary>
+    IAsyncEnumerable<GenerationStreamEvent> GenerateStreamingAsync(GenerationRequest request, CancellationToken cancellationToken = default);
     /// <summary>Reuse owned-process bounded shutdown semantics. Cancellation expedites mandatory cleanup.
     /// Stop/dispose must be safe concurrently; never release ownership while work remains active.</summary>
     Task<InferenceOutcome<ProcessShutdownResult>> StopAsync(ProcessShutdownOptions options, CancellationToken cancellationToken = default);

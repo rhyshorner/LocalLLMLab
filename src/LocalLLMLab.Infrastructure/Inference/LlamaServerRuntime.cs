@@ -100,6 +100,7 @@ public sealed class LlamaServerRuntime : IInferenceRuntime
         ArgumentException => InferenceFailureCode.InvalidConfiguration,
         EndpointSecurityException { Stage: "startup-timeout" or "request-timeout" } => InferenceFailureCode.DeadlineExceeded,
         EndpointSecurityException { Stage: "owned-listener-missing" } => InferenceFailureCode.RuntimeExited,
+        EndpointSecurityException endpoint when endpoint.Stage.StartsWith("stream-", StringComparison.Ordinal) || endpoint.Stage == "response-too-large" => InferenceFailureCode.InvalidRuntimeResponse,
         EndpointSecurityException { Stage: "startup-cleanup" or "owned-process-cleanup" or "credential-cleanup" } => InferenceFailureCode.CleanupFailed,
         EndpointSecurityException => InferenceFailureCode.TransportFailure,
         _ => InferenceFailureCode.InvalidRuntimeResponse

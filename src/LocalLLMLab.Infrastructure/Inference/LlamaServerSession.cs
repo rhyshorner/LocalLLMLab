@@ -7,7 +7,7 @@ using LocalLLMLab.Infrastructure.Processes;
 
 namespace LocalLLMLab.Infrastructure.Inference;
 
-internal sealed class LlamaServerSession : IInferenceSession
+internal sealed partial class LlamaServerSession : IInferenceSession
 {
     private static readonly ProcessShutdownOptions DefaultStop = new(TimeSpan.Zero, TimeSpan.FromSeconds(5));
     private static readonly string[] Samplers = ["top_k", "top_p", "min_p", "temperature"];
@@ -20,6 +20,7 @@ internal sealed class LlamaServerSession : IInferenceSession
     private readonly CancellationTokenSource _expedite = new();
     private Task<InferenceOutcome<ProcessShutdownResult>>? _stop;
     private TaskCompletionSource? _active;
+    private object? _pendingDelivery;
     private RuntimeSessionState _state = RuntimeSessionState.Ready;
     private bool _closed;
 
@@ -101,42 +102,70 @@ internal sealed class LlamaServerSession : IInferenceSession
 
     public async Task<InferenceOutcome<GenerationResult>> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken = default)
     {
-        TaskCompletionSource active;
-        CancellationTokenSource deadline;
-        lock (_gate)
-        {
-            if (_state == RuntimeSessionState.Generating) return GenerationFailure(InferenceFailureCode.SessionBusy, CleanupOutcome.NotRequired);
-            if (_state != RuntimeSessionState.Ready || _stop is not null) return GenerationFailure(InferenceFailureCode.InvalidSessionState, CleanupOutcome.NotRequired);
-            _state = RuntimeSessionState.Generating;
-            _active = active = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
-        }
+        if (!TryBeginGeneration(cancellationToken, out var active, out var deadline, out var rejection))
+            return GenerationFailure(rejection, CleanupOutcome.NotRequired);
         bool invalidate = false;
         InferenceOutcome<GenerationResult> outcome;
         using var deadlineScope = deadline;
         try
         {
-            ArgumentNullException.ThrowIfNull(request);
-            WindowsProcessLauncher.ValidateTimeout(request.Timeout, false);
-            deadline.CancelAfter(request.Timeout);
-            request.ValidateFor(EffectiveSettings.Context);
-            ValidateSampling(request.Sampling);
+            int[] tokens = await PrepareGenerationAsync(request, deadline).ConfigureAwait(false);
+            using var result = await GetAsync("/completion", CompletionBody(request, tokens, false), deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
-            int[] tokens = await PromptTokensAsync(request.Messages, deadline.Token).ConfigureAwait(false);
-            if ((long)tokens.Length + request.OutputLimit.Tokens > EffectiveSettings.Context.Tokens)
-                throw new AdapterFault(InferenceFailureCode.ContextCapacityExceeded);
+            outcome = InferenceOutcome<GenerationResult>.Success(ValidateTerminal(result.RootElement, request, tokens.Length));
+        }
+        catch (Exception error)
+        {
+            var code = FailureCode(error, cancellationToken, deadline);
+            invalidate = NeedsInvalidation(code);
+            outcome = GenerationFailure(code, CleanupOutcome.NotRequired);
+        }
+        finally { EndGeneration(active, invalidate); }
+        return await FinishGenerationAsync(outcome, invalidate).ConfigureAwait(false);
+    }
+
+    private bool TryBeginGeneration(CancellationToken cancellationToken, out TaskCompletionSource active,
+        out CancellationTokenSource deadline, out InferenceFailureCode rejection)
+    {
+        lock (_gate)
+        {
+            rejection = _state == RuntimeSessionState.Generating ? InferenceFailureCode.SessionBusy : InferenceFailureCode.InvalidSessionState;
+            active = null!; deadline = null!;
+            if (_state != RuntimeSessionState.Ready || _stop is not null) return false;
+            _state = RuntimeSessionState.Generating;
+            _active = active = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
+            return true;
+        }
+    }
+
+    private async Task<int[]> PrepareGenerationAsync(GenerationRequest request, CancellationTokenSource deadline)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        WindowsProcessLauncher.ValidateTimeout(request.Timeout, false);
+        deadline.CancelAfter(request.Timeout);
+        request.ValidateFor(EffectiveSettings.Context);
+        ValidateSampling(request.Sampling);
+        deadline.Token.ThrowIfCancellationRequested();
+        int[] tokens = await PromptTokensAsync(request.Messages, deadline.Token).ConfigureAwait(false);
+        if ((long)tokens.Length + request.OutputLimit.Tokens > EffectiveSettings.Context.Tokens)
+            throw new AdapterFault(InferenceFailureCode.ContextCapacityExceeded);
+        return tokens;
+    }
+
+    private static object CompletionBody(GenerationRequest request, int[] tokens, bool stream) => new
+    {
+        prompt = tokens, n_predict = request.OutputLimit.Tokens, stream,
+        temperature = request.Sampling.Temperature, top_p = request.Sampling.TopP, top_k = request.Sampling.TopK, min_p = request.Sampling.MinP,
+        seed = request.Sampling.Seed ?? uint.MaxValue, samplers = Samplers, cache_prompt = false,
+        ignore_eos = false, stop = Array.Empty<string>(), id_slot = 0
+    };
+
+    private static GenerationResult ValidateTerminal(JsonElement root, GenerationRequest request, int promptTokens, string? streamedContent = null)
+    {
             var sampling = request.Sampling;
-            using var result = await GetAsync("/completion", new
-            {
-                prompt = tokens, n_predict = request.OutputLimit.Tokens, stream = false,
-                temperature = sampling.Temperature, top_p = sampling.TopP, top_k = sampling.TopK, min_p = sampling.MinP,
-                seed = sampling.Seed ?? uint.MaxValue, samplers = Samplers, cache_prompt = false,
-                ignore_eos = false, stop = Array.Empty<string>(), id_slot = 0
-            }, deadline.Token).ConfigureAwait(false);
-            deadline.Token.ThrowIfCancellationRequested();
-            var root = result.RootElement;
             Require(root.GetProperty("stop").GetBoolean() && !root.GetProperty("truncated").GetBoolean());
-            Require(root.GetProperty("tokens_evaluated").GetInt32() == tokens.Length);
+            Require(root.GetProperty("tokens_evaluated").GetInt32() == promptTokens);
             var selected = root.GetProperty("generation_settings");
             Require(selected.GetProperty("n_predict").GetInt32() == request.OutputLimit.Tokens);
             Require(selected.GetProperty("max_tokens").GetInt32() == request.OutputLimit.Tokens);
@@ -155,27 +184,42 @@ internal sealed class LlamaServerSession : IInferenceSession
             };
             int count = root.GetProperty("tokens_predicted").GetInt32();
             Require(count >= 0 && count <= request.OutputLimit.Tokens);
-            outcome = InferenceOutcome<GenerationResult>.Success(new(root.GetProperty("content").GetString()!, reason, request.OutputLimit, count,
-                root.GetProperty("tokens_evaluated").GetInt32()));
-        }
-        catch (Exception error)
+            return new(streamedContent ?? root.GetProperty("content").GetString()!, reason, request.OutputLimit, count,
+                root.GetProperty("tokens_evaluated").GetInt32());
+    }
+
+    private InferenceFailureCode FailureCode(Exception error, CancellationToken caller, CancellationTokenSource deadline) =>
+        caller.IsCancellationRequested ? InferenceFailureCode.Cancelled : _lifetime.IsCancellationRequested
+            ? InferenceFailureCode.InvalidSessionState : deadline.IsCancellationRequested ? InferenceFailureCode.DeadlineExceeded
+            : LlamaServerRuntime.Classify(error);
+
+    private static bool NeedsInvalidation(InferenceFailureCode code) =>
+        code is not (InferenceFailureCode.InvalidConfiguration or InferenceFailureCode.UnsupportedCapability or InferenceFailureCode.ContextCapacityExceeded);
+
+    private void EndGeneration(TaskCompletionSource active, bool invalidate, object? deliveryOwner = null)
+    {
+        lock (_gate)
         {
-            var code = cancellationToken.IsCancellationRequested ? InferenceFailureCode.Cancelled : _lifetime.IsCancellationRequested
-                ? InferenceFailureCode.InvalidSessionState : deadline.IsCancellationRequested ? InferenceFailureCode.DeadlineExceeded
-                : LlamaServerRuntime.Classify(error);
-            // Preflight rejection cannot have started generation. All ambiguous transport/runtime failures terminate ownership.
-            invalidate = code is not (InferenceFailureCode.InvalidConfiguration or InferenceFailureCode.UnsupportedCapability or InferenceFailureCode.ContextCapacityExceeded);
-            outcome = GenerationFailure(code, CleanupOutcome.NotRequired);
+            if (_stop is null) _state = invalidate ? RuntimeSessionState.Faulted : deliveryOwner is not null
+                ? RuntimeSessionState.Generating : RuntimeSessionState.Ready;
+            _pendingDelivery = deliveryOwner;
+            _active = null;
+            active.TrySetResult();
         }
-        finally
+    }
+
+    private void CompleteStreamDelivery(object owner)
+    {
+        lock (_gate)
         {
-            lock (_gate)
-            {
-                if (_stop is null) _state = invalidate ? RuntimeSessionState.Faulted : RuntimeSessionState.Ready;
-                _active = null;
-                active.TrySetResult();
-            }
+            if (!ReferenceEquals(_pendingDelivery, owner)) return;
+            _pendingDelivery = null;
+            if (_stop is null && _state == RuntimeSessionState.Generating) _state = RuntimeSessionState.Ready;
         }
+    }
+
+    private async Task<InferenceOutcome<GenerationResult>> FinishGenerationAsync(InferenceOutcome<GenerationResult> outcome, bool invalidate)
+    {
         if (invalidate)
         {
             var cleanup = await InvalidateAsync().ConfigureAwait(false);

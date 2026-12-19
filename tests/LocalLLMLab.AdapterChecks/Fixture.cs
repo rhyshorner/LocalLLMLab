@@ -7,6 +7,9 @@ namespace LocalLLMLab.AdapterChecks;
 
 internal sealed class Fixture : IProtectedLocalProcessLauncher, IManagedLocalSession
 {
+    internal Func<LocalRequest, CancellationToken, IAsyncEnumerable<string>>? Streaming { get; set; }
+    public IAsyncEnumerable<string> StreamAsync(LocalRequest request, CancellationToken cancellationToken = default) =>
+        Streaming?.Invoke(request, cancellationToken) ?? throw new EndpointSecurityException("stream-unavailable");
     internal ProcessLaunchRequest? Launch;
     internal LocalEndpointOptions? Options;
     internal readonly List<LocalRequest> Requests = [];
@@ -14,8 +17,8 @@ internal sealed class Fixture : IProtectedLocalProcessLauncher, IManagedLocalSes
     internal TaskCompletionSource<int> Exit = new(TaskCreationOptions.RunContinuationsAsynchronously);
     internal string Mode = "ok";
     internal int PromptCount = 8, Stops, Disposals;
-    internal int? ObservedContext;
-    internal Func<CancellationToken, Task>? BeforeStart;
+    internal int? ObservedContext { get; set; }
+    internal Func<CancellationToken, Task>? BeforeStart { get; set; }
     public int ProcessId => 123;
     public int Port => 1234;
     public async Task<IProtectedLocalSession> StartAsync(ProcessLaunchRequest request, LocalEndpointOptions? options = null, CancellationToken cancellationToken = default)
