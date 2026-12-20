@@ -1,6 +1,6 @@
 # Roadmap
 
-This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phase 2 and the overall Phase 3 inference foundation are owner-accepted. Authorised Phase 4A implements explicit Windows hardware and execution environment inventory; later Phase 4 slices and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
+This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phase 2, the overall Phase 3 inference foundation and Phase 4A are owner-accepted. Authorised Phase 4B implements the initial curated catalogue and explicit local GGUF references; later Phase 4 slices and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
 
 The former Isolation / Integration / Benchmarking / User Interface / Local Knowledge / Deployment / Publication sequence for Phases 2–8 is superseded below. In particular, full RAG implementation is deferred and Phase 6 now delivers educational laboratories. Preserve completed engineering and historical evidence rather than reopening Phase 1.
 
@@ -10,7 +10,7 @@ The former Isolation / Integration / Benchmarking / User Interface / Local Knowl
 | 1 | Local Inference Foundation | Complete: 1A/1B accepted, owner-verified inference and 292 successful assertions |
 | 2 | Security and Execution Isolation | Complete and owner-accepted: safe owned launch, protected local access and termination demonstrated |
 | 3 | Inference Integration | Complete and owner-accepted: typed execution, streaming, inspection, private records and safe diagnostics |
-| 4 | Model and Hardware Intelligence | In progress: 4A implemented and verified; later slices not started |
+| 4 | Model and Hardware Intelligence | In progress: 4A accepted; 4B implemented and verified; later slices not started |
 | 5 | Desktop Workbench and Onboarding | Not started |
 | 6 | Educational Laboratories | Not started |
 | 7 | Product Integration and Packaging | Not started |
@@ -67,8 +67,8 @@ Exit: reusable .NET integration supports verified model execution, streaming, in
 
 | Slice | Scope |
 |---|---|
-| 4A | Hardware and runtime capability inventory — Windows hardware/environment discovery implemented and verified; see [evidence](docs/phases/PHASE_4A.md) |
-| 4B | Curated model catalogue and local GGUF import |
+| 4A | Hardware and runtime capability inventory — Windows hardware/environment discovery owner-accepted; see [evidence](docs/phases/PHASE_4A.md) |
+| 4B | Curated model catalogue and local GGUF import — implemented and verified; see [evidence](docs/phases/PHASE_4B.md) |
 | 4C | GGUF metadata inspection |
 | 4D | Resource estimation and explainable recommendations |
 | 4E | Model provisioning and storage management |
@@ -136,7 +136,7 @@ Phase 3 Developer Preview; Phase 5 Early Alpha; Phase 6 Educational Alpha; Phase
 
 ## Next authorised task boundary
 
-Phase 3 is owner-accepted; Phase 4A hardware/environment inventory is implemented and verified. Stop at the Phase 4A boundary. Phase 4B and later slices, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
+Phase 4A is accepted; Phase 4B catalogue and explicit local references are implemented and verified. Stop at the Phase 4B boundary. Phase 4C GGUF inspection and later slices, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
 
 <!-- Historical anchor compatibility for retained Phase 0/1 records. -->
 <a id="phase-1-local-inference"></a>

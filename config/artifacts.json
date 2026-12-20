@@ -35,6 +35,43 @@
     "provenance": "GGUF published by the Qwen organisation, derived from Qwen/Qwen2.5-0.5B-Instruct; published Git LFS SHA-256. Conversion tool/settings not established by inspected metadata.",
     "local_destination": "models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
   },
+  "catalogue": {
+    "schema_version": 1,
+    "id": "starter-models",
+    "families": [
+      { "id": "qwen2.5", "name": "Qwen2.5" }
+    ],
+    "variants": [
+      {
+        "id": "qwen2.5-0.5b-instruct",
+        "family_id": "qwen2.5",
+        "name": "Qwen2.5-0.5B-Instruct",
+        "architecture": null,
+        "parameter_count": null,
+        "declared_context_tokens": null,
+        "capabilities": null
+      }
+    ],
+    "representations": [
+      { "id": "qwen2.5-0.5b-instruct-q4-k-m", "variant_id": "qwen2.5-0.5b-instruct", "format": "GGUF" }
+    ],
+    "artifacts": [
+      {
+        "id": "qwen2.5-0.5b-instruct-q4-k-m-gguf",
+        "representation_id": "qwen2.5-0.5b-instruct-q4-k-m",
+        "manifest_section": "model",
+        "redistribution": "Unknown",
+        "educational_purpose": "Starter CPU inference, prompt and token experiments, and reproducible engine integration.",
+        "limitations": [
+          "Compatibility evidence applies only to the retained pinned configuration and tested hosts.",
+          "Conversion tool and settings are not established by the retained metadata.",
+          "No hardware suitability, output quality or deterministic output guarantee is established."
+        ],
+        "compatibility_scope": "Historical Windows x64 CPU CLI and managed llama-server evidence; not a current-host compatibility check.",
+        "compatibility_evidence": ["docs/phases/PHASE_1.md", "docs/phases/PHASE_3B.md", "docs/phases/PHASE_3D.md"]
+      }
+    ]
+  },
   "inference": {
     "context_tokens": 2048,
     "output_tokens": 128,

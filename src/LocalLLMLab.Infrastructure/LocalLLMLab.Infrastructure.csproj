@@ -14,5 +14,6 @@
     <InternalsVisibleTo Include="LocalLLMLab.InspectionChecks" />
     <InternalsVisibleTo Include="LocalLLMLab.ExecutionChecks" />
     <InternalsVisibleTo Include="LocalLLMLab.HardwareChecks" />
+    <InternalsVisibleTo Include="LocalLLMLab.ModelChecks" />
   </ItemGroup>
 </Project>
