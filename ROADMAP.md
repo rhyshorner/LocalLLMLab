@@ -1,6 +1,6 @@
 # Roadmap
 
-This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phase 2 and Phases 3A–3C are owner-accepted. Authorised Phase 3D adds typed tokenisation, template/context inspection and supported probability/timing observations; later records and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
+This document alone owns phase status and sequencing. The owner-approved education-first realignment is documented at `241a268`. Phase 2 and the overall Phase 3 inference foundation are owner-accepted. Authorised Phase 4A implements explicit Windows hardware and execution environment inventory; later Phase 4 slices and publication require separate authorisation. Requirements and v1.0 acceptance live in [REQUIREMENTS.md](docs/REQUIREMENTS.md); curriculum and laboratories in [LEARNING_PATH.md](docs/LEARNING_PATH.md).
 
 The former Isolation / Integration / Benchmarking / User Interface / Local Knowledge / Deployment / Publication sequence for Phases 2–8 is superseded below. In particular, full RAG implementation is deferred and Phase 6 now delivers educational laboratories. Preserve completed engineering and historical evidence rather than reopening Phase 1.
 
@@ -9,8 +9,8 @@ The former Isolation / Integration / Benchmarking / User Interface / Local Knowl
 | 0 | Engineering Foundation | Complete under approved criteria |
 | 1 | Local Inference Foundation | Complete: 1A/1B accepted, owner-verified inference and 292 successful assertions |
 | 2 | Security and Execution Isolation | Complete and owner-accepted: safe owned launch, protected local access and termination demonstrated |
-| 3 | Inference Integration | In progress: 3A–3C accepted; 3D implemented and verified; 3E not started |
-| 4 | Model and Hardware Intelligence | Not started |
+| 3 | Inference Integration | Complete and owner-accepted: typed execution, streaming, inspection, private records and safe diagnostics |
+| 4 | Model and Hardware Intelligence | In progress: 4A implemented and verified; later slices not started |
 | 5 | Desktop Workbench and Onboarding | Not started |
 | 6 | Educational Laboratories | Not started |
 | 7 | Product Integration and Packaging | Not started |
@@ -58,16 +58,16 @@ Phase 2D exit: [endpoint/connectivity evidence](docs/phases/PHASE_2D.md) demonst
 | 3A | .NET solution and application contracts — owner-accepted; see [evidence](docs/phases/PHASE_3A.md) |
 | 3B | Managed llama-server adapter and model lifecycle — owner-accepted; see [evidence](docs/phases/PHASE_3B.md) |
 | 3C | Streaming generation and cancellation — owner-accepted; see [evidence](docs/phases/PHASE_3C.md) |
-| 3D | Tokenisation, chat templates, timings and supported inspection — implemented and verified; see [evidence](docs/phases/PHASE_3D.md) |
-| 3E | Structured inference records and diagnostics |
+| 3D | Tokenisation, chat templates, timings and supported inspection — owner-accepted; see [evidence](docs/phases/PHASE_3D.md) |
+| 3E | Structured inference records and diagnostics — owner-accepted; see [evidence and exit review](docs/phases/PHASE_3E.md) |
 
-Exit: reusable .NET integration supports verified model execution, streaming, inspection and safe resource release. Implement the approved four-project structure incrementally, without unused feature scaffolding. Teach the request, contract, process and evidence boundaries. Respect pinned capability results from 2B.
+Exit: reusable .NET integration supports verified model execution, streaming, inspection and safe resource release. Implement the approved four-project structure incrementally, without unused feature scaffolding. Teach the request, contract, process and evidence boundaries. Respect pinned capability results from 2B. This scoped exit is satisfied by accepted 3A–3D evidence and the [3E implementation/exit review](docs/phases/PHASE_3E.md); no release-wide or persistent workbench acceptance is implied.
 
 ## Phase 4: Model and Hardware Intelligence
 
 | Slice | Scope |
 |---|---|
-| 4A | Hardware and runtime capability inventory |
+| 4A | Hardware and runtime capability inventory — Windows hardware/environment discovery implemented and verified; see [evidence](docs/phases/PHASE_4A.md) |
 | 4B | Curated model catalogue and local GGUF import |
 | 4C | GGUF metadata inspection |
 | 4D | Resource estimation and explainable recommendations |
@@ -136,7 +136,7 @@ Phase 3 Developer Preview; Phase 5 Early Alpha; Phase 6 Educational Alpha; Phase
 
 ## Next authorised task boundary
 
-Phase 2 and Phases 3A–3C are accepted; Phase 3D inspection is implemented and verified. Stop at the Phase 3D boundary. Phase 3E records, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
+Phase 3 is owner-accepted; Phase 4A hardware/environment inventory is implemented and verified. Stop at the Phase 4A boundary. Phase 4B and later slices, workflow adoption of connectivity policy, restricted I/O capture, runtime-specific graceful signalling, model budgets and release work require separate authorisation. The [requirements register](docs/REQUIREMENTS.md#open-decisions-and-validation-register) retains open decisions. Phase 8 independent disconnected acceptance remains mandatory and unverified.
 
 <!-- Historical anchor compatibility for retained Phase 0/1 records. -->
 <a id="phase-1-local-inference"></a>

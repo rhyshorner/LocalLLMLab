@@ -12,7 +12,16 @@ internal sealed partial class LlamaServerSession
 {
     private const int MaximumGeneratedCharacters = 4 * 1024 * 1024;
 
-    public async IAsyncEnumerable<GenerationStreamEvent> GenerateStreamingAsync(GenerationRequest request,
+    public IAsyncEnumerable<GenerationStreamEvent> GenerateStreamingAsync(GenerationRequest request, CancellationToken cancellationToken = default) =>
+        GenerateStreamingCoreAsync(request, null, cancellationToken);
+
+    public IRecordedInferenceStream GenerateRecordedStreaming(GenerationRequest request, ExecutionCaptureOptions capture, CancellationToken cancellationToken = default)
+    {
+        var builder = new ExecutionRecordBuilder(this, request, ExecutionMode.Streaming, capture);
+        return new RecordedInferenceStream(builder, GenerateStreamingCoreAsync(request, builder, cancellationToken));
+    }
+
+    private async IAsyncEnumerable<GenerationStreamEvent> GenerateStreamingCoreAsync(GenerationRequest request, ExecutionRecordBuilder? record,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         // No work occurs until enumeration. One queued chunk and one producer-held event bound prefetch.
@@ -20,15 +29,20 @@ internal sealed partial class LlamaServerSession
         { FullMode = BoundedChannelFullMode.Wait, SingleReader = true, SingleWriter = true, AllowSynchronousContinuations = false });
         using var consumer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var deliveryOwner = new object();
-        var producer = ProduceStreamingAsync(request, channel.Writer, deliveryOwner, consumer.Token);
+        var producer = ProduceStreamingAsync(request, channel.Writer, deliveryOwner, consumer.Token, record);
         bool deliveredTerminal = false;
         try
         {
             while (await channel.Reader.WaitToReadAsync().ConfigureAwait(false))
-                while (channel.Reader.TryRead(out var text)) yield return text;
+                while (channel.Reader.TryRead(out var text))
+                {
+                    record?.CapturePartialText(text.Content);
+                    yield return text;
+                }
             var outcome = await producer.ConfigureAwait(false);
             CompleteStreamDelivery(deliveryOwner);
             deliveredTerminal = true;
+            record?.Complete(outcome);
             yield return new GenerationStreamEvent.Terminal(outcome);
         }
         finally
@@ -39,13 +53,15 @@ internal sealed partial class LlamaServerSession
             // Abandonment never presents partial text as success, even if native completion won the race.
             if (!deliveredTerminal && outcome.Succeeded) cleanup = await InvalidateAsync().ConfigureAwait(false);
             CompleteStreamDelivery(deliveryOwner);
+            record?.Complete(!deliveredTerminal && outcome.Succeeded ? GenerationFailure(InferenceFailureCode.Cancelled, cleanup ?? CleanupOutcome.NotRequired) : outcome,
+                incomplete: !deliveredTerminal);
             if (!deliveredTerminal && cleanup == CleanupOutcome.Failed)
                 throw new InvalidOperationException("Managed inference cleanup failed.");
         }
     }
 
     private async Task<InferenceOutcome<GenerationResult>> ProduceStreamingAsync(GenerationRequest request,
-        ChannelWriter<GenerationStreamEvent.Text> writer, object deliveryOwner, CancellationToken cancellationToken)
+        ChannelWriter<GenerationStreamEvent.Text> writer, object deliveryOwner, CancellationToken cancellationToken, ExecutionRecordBuilder? record)
     {
         try
         {
@@ -56,12 +72,13 @@ internal sealed partial class LlamaServerSession
             InferenceOutcome<GenerationResult> outcome;
             try
             {
-                int[] tokens = await PrepareGenerationAsync(request, deadline).ConfigureAwait(false);
+                int[] tokens = await PrepareGenerationAsync(request, deadline, record).ConfigureAwait(false);
                 var body = new LocalRequest("/completion", LocalRequestMethod.Post, JsonSerializer.Serialize(CompletionBody(request, tokens, true)));
                 var content = new StringBuilder();
                 GenerationResult? result = null;
                 bool done = false;
                 sent = true;
+                record?.MarkGenerationStarted();
                 await foreach (string payload in _endpoint.StreamAsync(body, deadline.Token).ConfigureAwait(false))
                 {
                     deadline.Token.ThrowIfCancellationRequested();

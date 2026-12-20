@@ -4,7 +4,7 @@ namespace LocalLLMLab.Core.Inference;
 
 public enum ObservationSource { RuntimeReported, ApplicationMeasured, Derived }
 public enum ObservationAvailability { Available, Unavailable, Unverified }
-public enum ObservationAbsence { NotRequested, NotReported, Malformed, Unsupported }
+public enum ObservationAbsence { NotRequested, NotReported, Malformed, Unsupported, CaptureLimitExceeded }
 
 /// <summary>Observed values only; never an educational estimate or simulation.</summary>
 public sealed class InspectionObservation<T> where T : class
@@ -124,22 +124,40 @@ public sealed class TemplateInspection(string template)
 }
 
 public enum ContextAdmission { Admitted, CapacityExceeded }
+/// <summary>Content-free exact accounting, reusable in private records and safe aggregate reporting.</summary>
+public sealed class ContextAccounting
+{
+    public ContextAccounting(ContextCapacity context, OutputTokenLimit outputLimit, int promptTokens)
+    {
+        Context = context ?? throw new ArgumentNullException(nameof(context));
+        OutputLimit = outputLimit ?? throw new ArgumentNullException(nameof(outputLimit));
+        if (promptTokens < 0) throw new ArgumentOutOfRangeException(nameof(promptTokens));
+        PromptTokens = promptTokens;
+    }
+    public ContextCapacity Context { get; }
+    public OutputTokenLimit OutputLimit { get; }
+    public int PromptTokens { get; }
+    public long RemainingAfterReservation => (long)Context.Tokens - PromptTokens - OutputLimit.Tokens;
+    public ContextAdmission Admission => RemainingAfterReservation >= 0 ? ContextAdmission.Admitted : ContextAdmission.CapacityExceeded;
+    public ObservationSource Source => ObservationSource.Derived;
+}
+
 public sealed class PromptInspection
 {
     public PromptInspection(string effectivePrompt, TokenisationResult encoding, ContextCapacity context, OutputTokenLimit outputLimit)
     {
         EffectivePrompt = effectivePrompt ?? throw new ArgumentNullException(nameof(effectivePrompt));
         Encoding = encoding ?? throw new ArgumentNullException(nameof(encoding));
-        Context = context ?? throw new ArgumentNullException(nameof(context));
-        OutputLimit = outputLimit ?? throw new ArgumentNullException(nameof(outputLimit));
+        Accounting = new(context, outputLimit, encoding.Count);
     }
     public string EffectivePrompt { get; }
     public TokenisationResult Encoding { get; }
-    public ContextCapacity Context { get; }
-    public OutputTokenLimit OutputLimit { get; }
-    public long RemainingAfterReservation => (long)Context.Tokens - Encoding.Count - OutputLimit.Tokens;
-    public ContextAdmission Admission => RemainingAfterReservation >= 0 ? ContextAdmission.Admitted : ContextAdmission.CapacityExceeded;
-    public ObservationSource AccountingSource => ObservationSource.Derived;
+    public ContextAccounting Accounting { get; }
+    public ContextCapacity Context => Accounting.Context;
+    public OutputTokenLimit OutputLimit => Accounting.OutputLimit;
+    public long RemainingAfterReservation => Accounting.RemainingAfterReservation;
+    public ContextAdmission Admission => Accounting.Admission;
+    public ObservationSource AccountingSource => Accounting.Source;
     public bool AddSpecial => true;
     public bool ParseSpecial => true;
     public bool AddGenerationPrompt => true;

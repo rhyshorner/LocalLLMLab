@@ -32,7 +32,12 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         Runtime = runtime; RequestedConfiguration = configuration; _endpoint = endpoint;
         _executable = executable; _model = model; _directory = directory; _release = release;
         EffectiveSettings = new(configuration.Context, configuration.Cpu);
+        VerifiedRuntimeArtifact = InspectionObservation<LocalArtifactIdentity>.Available(runtime.Executable, ObservationSource.ApplicationMeasured);
+        VerifiedModelArtifact = InspectionObservation<LocalArtifactIdentity>.Available(configuration.Model.Artifact, ObservationSource.ApplicationMeasured);
     }
+    public InspectionObservation<string> RuntimeBuild { get; private set; } = InspectionObservation<string>.Unavailable(ObservationAbsence.NotReported);
+    public InspectionObservation<LocalArtifactIdentity> VerifiedRuntimeArtifact { get; }
+    public InspectionObservation<LocalArtifactIdentity> VerifiedModelArtifact { get; }
     public RuntimeIdentity Runtime { get; }
     public ModelLoadConfiguration RequestedConfiguration { get; }
     public EffectiveLoadSettings EffectiveSettings { get; }
@@ -45,6 +50,7 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         using var props = await GetAsync("/props", null, token).ConfigureAwait(false);
         var root = props.RootElement;
         Require(root.GetProperty("build_info").GetString() == "b12858-bf062c601", InferenceFailureCode.UnsupportedCapability);
+        RuntimeBuild = InspectionObservation<string>.Available(root.GetProperty("build_info").GetString()!, ObservationSource.RuntimeReported);
         Require(root.GetProperty("total_slots").GetInt32() == 1);
         Require(Path.GetFullPath(root.GetProperty("model_path").GetString()!).Equals(
             Path.GetFullPath(RequestedConfiguration.Model.Artifact.Path), StringComparison.OrdinalIgnoreCase));
@@ -122,7 +128,16 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         return GenerateCoreAsync(request, options, cancellationToken);
     }
 
-    private async Task<InferenceOutcome<GenerationResult>> GenerateCoreAsync(GenerationRequest request, GenerationInspectionOptions? inspection, CancellationToken cancellationToken)
+    public async Task<RecordedGeneration> GenerateRecordedAsync(GenerationRequest request, ExecutionCaptureOptions capture,
+        GenerationInspectionOptions? inspection = null, CancellationToken cancellationToken = default)
+    {
+        var builder = new ExecutionRecordBuilder(this, request, inspection is null ? ExecutionMode.NonStreaming : ExecutionMode.Inspected, capture);
+        var outcome = await GenerateCoreAsync(request, inspection, cancellationToken, builder).ConfigureAwait(false);
+        return new(outcome, builder.Complete(outcome));
+    }
+
+    private async Task<InferenceOutcome<GenerationResult>> GenerateCoreAsync(GenerationRequest request, GenerationInspectionOptions? inspection,
+        CancellationToken cancellationToken, ExecutionRecordBuilder? record = null)
     {
         if (!TryBeginGeneration(cancellationToken, out var active, out var deadline, out var rejection))
             return GenerationFailure(rejection, CleanupOutcome.NotRequired);
@@ -135,7 +150,8 @@ internal sealed partial class LlamaServerSession : IInferenceSession
             ArgumentNullException.ThrowIfNull(request);
             if (inspection?.CandidateCount > 0 && request.OutputLimit.Tokens > InspectionLimits.MaximumProbabilitySteps)
                 throw new AdapterFault(InferenceFailureCode.InvalidConfiguration);
-            int[] tokens = await PrepareGenerationAsync(request, deadline).ConfigureAwait(false);
+            int[] tokens = await PrepareGenerationAsync(request, deadline, record).ConfigureAwait(false);
+            record?.MarkGenerationStarted();
             using var result = await GetAsync("/completion", InspectedCompletionBody(request, tokens, inspection), deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
             var generation = ValidateTerminal(result.RootElement, request, tokens.Length);
@@ -172,7 +188,7 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         }
     }
 
-    private async Task<int[]> PrepareGenerationAsync(GenerationRequest request, CancellationTokenSource deadline)
+    private async Task<int[]> PrepareGenerationAsync(GenerationRequest request, CancellationTokenSource deadline, ExecutionRecordBuilder? record = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         WindowsProcessLauncher.ValidateTimeout(request.Timeout, false);
@@ -180,10 +196,12 @@ internal sealed partial class LlamaServerSession : IInferenceSession
         request.ValidateFor(EffectiveSettings.Context);
         ValidateSampling(request.Sampling);
         deadline.Token.ThrowIfCancellationRequested();
-        int[] tokens = await PromptTokensAsync(request.Messages, deadline.Token).ConfigureAwait(false);
-        if ((long)tokens.Length + request.OutputLimit.Tokens > EffectiveSettings.Context.Tokens)
+        var (prompt, encoding) = await EncodePromptAsync(request.Messages, deadline.Token).ConfigureAwait(false);
+        var preparation = new PromptInspection(prompt, encoding, EffectiveSettings.Context, request.OutputLimit);
+        record?.CapturePreparation(preparation, _selectedTemplate);
+        if (preparation.Admission == ContextAdmission.CapacityExceeded)
             throw new AdapterFault(InferenceFailureCode.ContextCapacityExceeded);
-        return tokens;
+        return encoding.Tokens.ToArray();
     }
 
     private static object CompletionBody(GenerationRequest request, int[] tokens, bool stream) => new

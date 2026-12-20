@@ -82,6 +82,9 @@ public interface IInferenceRuntime
 
 public interface IInferenceSession : IAsyncDisposable
 {
+    InspectionObservation<string> RuntimeBuild { get; }
+    InspectionObservation<LocalArtifactIdentity> VerifiedRuntimeArtifact { get; }
+    InspectionObservation<LocalArtifactIdentity> VerifiedModelArtifact { get; }
     RuntimeIdentity Runtime { get; }
     ModelLoadConfiguration RequestedConfiguration { get; }
     EffectiveLoadSettings EffectiveSettings { get; }
@@ -94,6 +97,9 @@ public interface IInferenceSession : IAsyncDisposable
     /// Enforce deadline/cancellation and report cleanup outcome; never return partial output as success.</summary>
     Task<InferenceOutcome<GenerationResult>> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken = default);
     Task<InferenceOutcome<GenerationResult>> GenerateInspectedAsync(GenerationRequest request, GenerationInspectionOptions options, CancellationToken cancellationToken = default);
+    Task<RecordedGeneration> GenerateRecordedAsync(GenerationRequest request, ExecutionCaptureOptions capture,
+        GenerationInspectionOptions? inspection = null, CancellationToken cancellationToken = default);
+    IRecordedInferenceStream GenerateRecordedStreaming(GenerationRequest request, ExecutionCaptureOptions capture, CancellationToken cancellationToken = default);
     Task<InferenceOutcome<TokenisationResult>> TokeniseAsync(TokenisationRequest request, CancellationToken cancellationToken = default);
     Task<InferenceOutcome<DetokenisationResult>> DetokeniseAsync(DetokenisationRequest request, CancellationToken cancellationToken = default);
     Task<InferenceOutcome<TemplateInspection>> InspectTemplateAsync(TimeSpan timeout, CancellationToken cancellationToken = default);
