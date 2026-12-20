@@ -6,6 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="LocalLLMLab.Phase4Checks" />
     <ProjectReference Include="../LocalLLMLab.Application/LocalLLMLab.Application.csproj" />
     <InternalsVisibleTo Include="LocalLLMLab.LifecycleChecks" />
     <InternalsVisibleTo Include="LocalLLMLab.EndpointChecks" />

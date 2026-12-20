@@ -2,8 +2,8 @@ using LocalLLMLab.Core.Models;
 
 namespace LocalLLMLab.Application.Models;
 
-public enum ModelOperation { LoadCatalogue, ImportExternal, ReferenceManaged, InspectReference, RemoveReference }
-public enum ModelFailureCode { InvalidRequest, MalformedCatalogue, UnsupportedSchema, UnsupportedArtifact, UnsupportedPath, MissingFile, AccessDenied, Unavailable, IntegrityMismatch, Cancelled, DeadlineExceeded, ReferenceLimit }
+public enum ModelOperation { LoadCatalogue, ImportExternal, ReferenceManaged, InspectReference, RemoveReference, InspectGguf }
+public enum ModelFailureCode { InvalidRequest, MalformedCatalogue, UnsupportedSchema, UnsupportedArtifact, UnsupportedPath, MissingFile, AccessDenied, Unavailable, IntegrityMismatch, Cancelled, DeadlineExceeded, ReferenceLimit, MalformedGguf, InspectionLimit }
 public sealed class ModelFailure(ModelFailureCode code, ModelOperation operation)
 {
     public ModelFailureCode Code { get; } = Enum.IsDefined(code) ? code : throw new ArgumentOutOfRangeException(nameof(code));

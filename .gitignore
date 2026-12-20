@@ -30,6 +30,7 @@
 *.pfx
 *.p12
 # Build/editor/OS output
+.provisioning.lock
 **/bin/
 **/obj/
 .vs/
